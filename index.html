@@ -108,4 +108,4 @@ $('reset').onclick=init;$('all').onclick=()=>{selected=-1;updateUI()};$('auto').
 function frame(t){let dt=Math.min(.05,(t-(last||t))/1000);last=t;if(run){let n=dt*rate;while(n>0&&!done){let step=Math.min(.04,n);tick(step);n-=step}logClock+=dt;if(logClock>.2){updateUI();logClock=0}}draw();requestAnimationFrame(frame)}
 $('classGuide').innerHTML=classes.map(c=>'<tr><td>'+c.name+'</td><td>'+c.hp+'</td><td>'+c.speed+'</td><td>'+c.range+'</td><td>'+c.damage+'</td><td>'+c.reload+'s</td><td>'+c.role+'</td></tr>').join('');
 buildNav();init();new ResizeObserver(resize).observe(canvas.parentElement);resize();requestAnimationFrame(frame);
-</script><script defer src="https://feedback.shauryaswebsites.com/widget.js"></script></body></html>
+</script><script defer src="https://feedback.shauryaswebsites.com/widget.js"></script><script defer src="https://navigation.shauryaswebsites.com/launcher.js" data-nav-theme="dark" data-nav-accent="#72e2dc"></script><script defer src="https://auth.shauryaswebsites.com/widget.js" data-account-theme="dark" data-account-accent="#72e2dc"></script></body></html>
