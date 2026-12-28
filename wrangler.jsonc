@@ -12,5 +12,21 @@
       "binding": "AUTH_SERVICE",
       "service": "user-management"
     }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "NAVAL_ROOMS",
+        "class_name": "NavalRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1-naval-rooms",
+      "new_sqlite_classes": [
+        "NavalRoom"
+      ]
+    }
   ]
 }

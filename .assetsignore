@@ -7,3 +7,5 @@
 /_worker.js
 /page-access.js
 /wrangler.jsonc
+/battle-engine.js
+/naval-room.js
