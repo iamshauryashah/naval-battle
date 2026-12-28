@@ -186,7 +186,7 @@ function course(s,b,keepTarget=false){
  let k=s.slot,p=destination(ram&&keepTarget?{x:b.x,y:b.y}:{x:b.x+(k%3-1)*14,y:b.y+(Math.floor(k/3)-.5)*24});
  s.tx=p.x;s.ty=p.y;s.way=route(s,p);
 }
-function auto(side){let group=ships.filter(s=>s.side===side&&s.hp>0);let ranked=buoys.map((b,i)=>({b,i,v:(owners[i]===side?80:0)+Math.random()*14-pointValue(b)*3})).sort((a,b)=>a.v-b.v);group.forEach((s,i)=>course(s,ranked[i%ranked.length].b))}
+function auto(side,group=ships.filter(s=>s.side===side&&s.hp>0)){let ranked=buoys.map((b,i)=>({b,i,v:(owners[i]===side?80:0)+Math.random()*14-pointValue(b)*3})).sort((a,b)=>a.v-b.v);group.forEach((s,i)=>course(s,ranked[i%ranked.length].b))}
 
 function lineOfFire(s,f){
  if(s.type.weapon==='air')return true;
@@ -292,9 +292,17 @@ function step(dt){
 }
 function command(side,msg){
  if(done||!(side===0||side===1)||!msg||typeof msg!=='object')return false;
- let group=msg.ship===-1?ships.filter(s=>s.side===side&&s.hp>0):[ships[msg.ship]].filter(s=>s&&s.side===side&&s.hp>0);
- if(msg.type==='auto'){auto(side);return true}
- if(!group.length||!Number.isInteger(msg.ship))return false;
+ let group;
+ if(msg.members!==undefined){
+  if(!Array.isArray(msg.members)||!msg.members.length||msg.members.length>60||new Set(msg.members).size!==msg.members.length||msg.members.some(i=>!Number.isInteger(i)||i<0||i>=ships.length||ships[i].side!==side))return false;
+  group=msg.members.map(i=>ships[i]).filter(s=>s.hp>0);
+ }else if(msg.ship===-1||msg.type==='auto'&&msg.ship===undefined){
+  group=ships.filter(s=>s.side===side&&s.hp>0);
+ }else if(Number.isInteger(msg.ship)&&msg.ship>=0){
+  group=[ships[msg.ship]].filter(s=>s&&s.side===side&&s.hp>0);
+ }else return false;
+ if(!group.length)return false;
+ if(msg.type==='auto'){auto(side,group);return true}
  if(msg.type==='move'&&Number.isFinite(msg.x)&&Number.isFinite(msg.y)&&msg.x>=0&&msg.x<=W&&msg.y>=0&&msg.y<=H){for(let s of group)course(s,{x:msg.x,y:msg.y});return true}
  if(msg.type==='pursue'&&Number.isInteger(msg.target)){
   let foe=ships[msg.target];if(!foe||foe.side===side||foe.hp<=0)return false;
