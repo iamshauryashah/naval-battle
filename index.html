@@ -3,13 +3,13 @@
 *{box-sizing:border-box}body{margin:0;background:#081923;color:#e0f4fa;font:15px system-ui,sans-serif}main{max-width:1300px;margin:auto;padding:22px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.eyebrow{letter-spacing:3px;font-size:11px;color:#74d9df;font-weight:800}h1{font-size:clamp(34px,5vw,60px);letter-spacing:-3px;margin:0}h2{font-size:18px;margin:0}p{color:#a3c2d0;line-height:1.5;margin:6px 0}button{font:inherit;color:#def4ff;background:#153747;border:1px solid #315a6d;border-radius:9px;padding:9px 13px;cursor:pointer}button:hover,button:focus-visible{border-color:#76e7e3}button.active{background:#72e2dc;color:#092c33;font-weight:800}.hud,.card{border:1px solid #244b60;background:#0d2736;border-radius:15px;padding:14px}.hud{margin:18px 0}.meter{height:8px;border-radius:8px;background:#673d42;overflow:hidden;display:flex;margin-top:8px}.meter i{background:#6be2dd;display:block;height:100%;transition:width .2s}.arena{position:relative;border:1px solid #397084;border-radius:16px;overflow:hidden;background:#10374b}canvas{display:block;width:100%;touch-action:none;cursor:crosshair}.overlay{position:absolute;inset:0;background:#071c2bc9;display:grid;place-items:center;text-align:center;padding:20px}.overlay[hidden]{display:none}.overlay div{background:#102e40;padding:25px;border:1px solid #397084;border-radius:18px;max-width:390px}.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.log{font-size:13px;color:#aacbd7;max-height:150px;overflow:auto}.log div{padding:5px 0;border-bottom:1px solid #234354}.muted{font-size:13px;color:#99bacb}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#a9c7d5}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.controls{display:flex;gap:8px;flex-wrap:wrap}details{margin-top:14px}summary{cursor:pointer;color:#a9c7d5}@media(max-width:700px){main{padding:10px}.lower{grid-template-columns:1fr}}
 
 .ship-button{display:flex;flex-direction:column;text-align:left;gap:4px;min-width:calc(33% - 5px);flex:1;padding:10px}.ship-button small{font-size:11px;opacity:.8}.ship-button strong{font-size:13px}.ship-button:disabled{opacity:.4;cursor:default}.ship-health{height:4px;border-radius:3px;background:#607d8070;width:100%;overflow:hidden}.ship-health i{display:block;background:#68dad7;height:100%;border-radius:3px}.active .ship-health i{background:#20515a}.ship-info{border:1px solid #315365;border-radius:9px;padding:10px;margin:10px 0 0;font-size:12px;color:#a8c9d6;line-height:1.5}.classes{margin-top:10px;overflow:auto}.classes table{border-collapse:collapse;width:100%;text-align:left;font-size:12px;white-space:nowrap}.classes th,.classes td{padding:8px 10px;border-bottom:1px solid #254858}.classes th{color:#8bb9c8}.classes td:first-child{font-weight:700;color:#c0f2f1}.classes td:last-child{white-space:normal;min-width:155px}
-</style></head><body><main>
-<header><div><div class="eyebrow">FLEET COMMAND · LIVE SIMULATION</div><h1>Bluewater</h1><p id="mapName">Archipelago conflict</p></div><div class="controls"><button id="pause">Ⅱ Pause</button><button id="speed">1× Speed</button><button id="reset">↻ New match</button></div></header>
+.map-style{display:flex;align-items:center;gap:7px;font-size:12px;color:#a3c2d0}.map-style select{font:inherit;font-size:14px;color:#def4ff;background:#153747;border:1px solid #315a6d;border-radius:9px;padding:9px;max-width:100%}.map-style select:focus-visible{outline:2px solid #76e7e3}</style></head><body><main>
+<header><div><div class="eyebrow">FLEET COMMAND · LIVE SIMULATION</div><h1>Bluewater</h1><p id="mapName">Archipelago conflict</p></div><div class="controls"><label class="map-style" for="mapStyle">Map style <select id="mapStyle" title="Choose a map style for the next match"><option value="themed">Themed · balanced</option><option value="random">Fully random · asymmetric</option></select></label><button id="pause">Ⅱ Pause</button><button id="speed">1× Speed</button><button id="reset">↻ New match</button></div></header>
 <div class="hud"><div class="row"><strong style="color:#74e5de">● Azure fleet <span id="blue">0</span></strong><span id="clock" class="muted">00:00</span><strong style="color:#ff937b">Ember fleet <span id="red">0</span> ●</strong></div><div class="meter"><i id="fill" style="width:50%"></i></div><div class="row muted" style="margin-top:7px"><span>300 control points or destroy the rival fleet</span><span id="zones">Neutral waters</span><span id="reinforce">Reinforcements every 20 seconds</span></div></div>
 <div class="arena"><canvas id="map" aria-label="Live ocean map. Select a ship using the fleet buttons below and click the map to move it."></canvas><div id="overlay" class="overlay"><div><div class="eyebrow">BLUEWATER CAMPAIGN</div><h2 id="headline" style="font-size:28px;margin:8px 0">Archipelago conflict</h2><p id="intro">Command your fleet across an island-studded sea. Secure relay buoys to earn points and outmaneuver the rival fleet.</p><button class="active" id="begin" style="margin-top:12px">Set sail →</button></div></div></div>
 <div class="lower"><section class="card"><h2>Fleet command</h2><p class="muted">Select a ship, choose an enemy below and press Pursue. You can also click the map to move. Nearby ships engage automatically.</p><div class="chips" id="ships"></div><div id="shipInfo" class="ship-info"></div><div class="chips"><button id="all">Select all</button><button id="auto">Auto assign buoys</button></div><div class="chips"><select id="targetSelect" aria-label="Enemy ship to pursue" style="font:inherit;background:#153747;color:#def4ff;border:1px solid #315a6d;border-radius:9px;padding:9px"></select><button id="pursue">Pursue enemy</button></div><p id="order" class="muted">Select a friendly ship and an enemy to pursue.</p></section>
 <section class="card"><h2>Bridge log</h2><div id="log" class="log" aria-live="polite"></div></section></div>
-<div class="card" style="margin-top:14px"><div class="legend"><span><i class="dot" style="background:#71e5df"></i> Your fleet</span><span><i class="dot" style="background:#ff937b"></i> Rival fleet</span><span><i class="dot" style="background:#e6ca79"></i> Relay buoy</span><span><i class="dot" style="background:#6e9d89"></i> Islands</span></div><details><summary>How to play</summary><p>Move ships near a relay buoy to claim it. Every buoy marked +1 produces one point per second for its owner. If both fleets are nearby, scoring pauses until one side leaves. Ships automatically engage nearby rivals. Select a ship and click an enemy to pursue it. Ships navigate around islands. Sunk ships are removed from play. Assign ships across the map to hold several buoys. Both fleets receive one reinforcement every 20 seconds of game time, for up to 12 arrivals each. Every new match selects a different map layout with newly generated island shapes and buoy positions. Six layouts rotate in a shuffled order. Your reserves arrive at the western edge and can be ordered immediately. The rival moves independently. First to 300 points or last surviving fleet wins.</p></details><details><summary>Ship class guide</summary><div class="classes"><table><thead><tr><th>Class</th><th>Hull</th><th>Speed</th><th>Range</th><th>Damage</th><th>Reload</th><th>Role</th></tr></thead><tbody id="classGuide"></tbody></table></div><p class="muted">Speed and range are in map units. Damage is hull points per hit. All ship classes can capture relay buoys.</p></details></div>
+<div class="card" style="margin-top:14px"><div class="legend"><span><i class="dot" style="background:#71e5df"></i> Your fleet</span><span><i class="dot" style="background:#ff937b"></i> Rival fleet</span><span><i class="dot" style="background:#e6ca79"></i> Relay buoy</span><span><i class="dot" style="background:#6e9d89"></i> Islands</span></div><details><summary>How to play</summary><p>Move ships near a relay buoy to claim it. Every buoy marked +1 produces one point per second for its owner. If both fleets are nearby, scoring pauses until one side leaves. Ships automatically engage nearby rivals. Select a ship and click an enemy to pursue it. Ships navigate around islands. Sunk ships are removed from play. Assign ships across the map to hold several buoys. Both fleets receive one reinforcement every 20 seconds of game time, for up to 12 arrivals each. Choose Themed for six balanced scenarios, or Fully random for independent island and buoy positions with no symmetry. The selected map style takes effect with the next match. Changing it before setting sail previews a fresh map. Your reserves arrive at the western edge and can be ordered immediately. The rival moves independently. First to 300 points or last surviving fleet wins.</p></details><details><summary>Ship class guide</summary><div class="classes"><table><thead><tr><th>Class</th><th>Hull</th><th>Speed</th><th>Range</th><th>Damage</th><th>Reload</th><th>Role</th></tr></thead><tbody id="classGuide"></tbody></table></div><p class="muted">Speed and range are in map units. Damage is hull points per hit. All ship classes can capture relay buoys.</p></details></div>
 </main><script>
 const $=x=>document.getElementById(x), canvas=$('map'),ctx=canvas.getContext('2d');
 const W=1000,H=570,buoys=[];
@@ -36,8 +36,43 @@ const mapLayouts=[
  {name:'Crossroads',desc:'Four islands surround the central basin, opening routes around either flank.',land:[[245,285,49],[500,115,26]],relays:[[170,115],[360,430]]},
  {name:'Reef Run',desc:'Eight small islands provide abundant cover and alternate routes.',land:[[205,105,20],[395,125,23],[605,100,19],[795,135,24]],relays:[[175,285],[340,285]]}
 ];
-let currentMap=null,mapBag=[],mapSerial=0;
+let currentMap=null,mapBag=[],mapSerial=0,mapStyle='themed';
+try{if(localStorage.getItem('bluewater-map-style')==='random')mapStyle='random'}catch{}
+$('mapStyle').value=mapStyle;
+function generateUnchartedMap(){
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ const count=2+Math.floor(Math.random()*7);
+ // Place every relay and island independently. Only navigability, bounds,
+ // object spacing and unobstructed home harbors constrain the layout.
+ for(let retry=0;retry<80;retry++){
+  islands.length=0;buoys.length=0;
+  for(let attempt=0;attempt<600&&buoys.length<5;attempt++){
+   let p={x:rand(105,W-105),y:rand(65,H-65)};
+   if(buoys.every(b=>dist(b,p)>=105))buoys.push(p);
+  }
+  if(buoys.length!==5)continue;
+  for(let attempt=0;attempt<1000&&islands.length<count;attempt++){
+   let r=rand(18,attempt<500?53:32);
+   let p={r,tilt:rand(-Math.PI,Math.PI),squish:rand(.64,.98),phase:rand(0,Math.PI*2)};
+   let clearance=radius(p);
+   p.x=rand(clearance+70,W-clearance-70);
+   p.y=rand(clearance+29,H-clearance-29);
+   if(islands.every(i=>dist(i,p)>=radius(i)+clearance+14)&&buoys.every(b=>dist(b,p)>=clearance+26))islands.push(p);
+  }
+  if(islands.length===count){
+   currentMap={name:'Uncharted Waters',desc:'A newly generated, asymmetric battlefield. Islands and relays may favor either fleet. Adapt your strategy to the terrain.'};
+   mapSerial++;buildNav();return;
+  }
+ }
+ // A bounded fallback still generates an independent, open-water map.
+ islands.length=0;buoys.length=0;
+ for(let i=0;i<5;i++)buoys.push({x:rand(105+i*158,143+i*158),y:rand(65,H-65)});
+ currentMap={name:'Uncharted Waters',desc:'Open ocean with independently positioned relay buoys.'};
+ mapSerial++;buildNav();
+}
+
 function generateMap(){
+ if(mapStyle==='random'){generateUnchartedMap();return}
  const rand=(a,b)=>a+Math.random()*(b-a);
  if(!mapBag.length){
   mapBag=mapLayouts.map((_,i)=>i);
@@ -147,7 +182,7 @@ canvas.addEventListener('pointerdown',e=>{if(!started||done)return;let r=canvas.
 $('begin').onclick=()=>{if(done)init();started=true;run=true;updateUI();$('overlay').hidden=true;$('pause').textContent='Ⅱ Pause';log('Match started. Rival fleet underway.');auto(1)};
 $('pause').onclick=()=>{if(!started||done)return;run=!run;$('pause').textContent=run?'Ⅱ Pause':'▶ Resume'};
 $('speed').onclick=()=>{rate=rate===1?2:rate===2?4:1;$('speed').textContent=rate+'× Speed'};
-$('reset').onclick=init;$('all').onclick=()=>{selected=-1;updateUI()};$('auto').onclick=()=>{if(started&&!done){auto(0);$('order').textContent='Fleet assigned to relay buoys.';log('Azure fleet assigned to relays.')}};
+$('mapStyle').onchange=()=>{mapStyle=$('mapStyle').value==='random'?'random':'themed';try{localStorage.setItem('bluewater-map-style',mapStyle)}catch{}if(!started&&!done)init();else $('order').textContent='Map style set for the next match.'};$('reset').onclick=init;$('all').onclick=()=>{selected=-1;updateUI()};$('auto').onclick=()=>{if(started&&!done){auto(0);$('order').textContent='Fleet assigned to relay buoys.';log('Azure fleet assigned to relays.')}};
 function frame(t){let dt=Math.min(.05,(t-(last||t))/1000);last=t;if(run){let n=dt*rate;while(n>0&&!done){let step=Math.min(.04,n);tick(step);n-=step}logClock+=dt;if(logClock>.2){updateUI();logClock=0}}draw();requestAnimationFrame(frame)}
 $('classGuide').innerHTML=classes.map(c=>'<tr><td>'+c.name+'</td><td>'+c.hp+'</td><td>'+c.speed+'</td><td>'+c.range+'</td><td>'+c.damage+'</td><td>'+c.reload+'s</td><td>'+c.role+'</td></tr>').join('');
 init();new ResizeObserver(resize).observe(canvas.parentElement);resize();requestAnimationFrame(frame);
