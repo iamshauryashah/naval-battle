@@ -1,0 +1,9 @@
+# Only browser-facing assets may be served by the ASSETS binding.
+*
+!/index.html
+!/favicon.svg
+
+# Never upload Worker code or deployment configuration as public assets.
+/_worker.js
+/page-access.js
+/wrangler.jsonc
