@@ -8,7 +8,7 @@ export class NavalRoom {
   this.ctx=ctx;this.env=env;this.room=null;this.battle=null;this.sockets=[null,null];this.timer=null;this.lastTick=0;this.lastSave=0;
   ctx.blockConcurrencyWhile(async()=>{
    const saved=await ctx.storage.get('room');
-   if(saved){this.room=saved.room;if(saved.battle)this.battle=createBattle(this.room.style,saved.battle);}
+   if(saved){this.room=saved.room;if(saved.battle)this.battle=createBattle(this.room.style,saved.battle,null,this.room.combatMode);}
   });
  }
  async persist(){
@@ -18,7 +18,7 @@ export class NavalRoom {
  online(){return this.sockets.map(s=>!!s&&s.readyState===1)}
  ready(){return this.online().every(Boolean)}
  send(socket,data){if(socket?.readyState===1){try{socket.send(JSON.stringify(data))}catch{try{socket.close(1011,'Connection lost')}catch{}}}}
- state(){return {type:'state',code:this.room.code,style:this.room.style,phase:this.room.phase,online:this.online(),seats:this.room.tokens.map(Boolean),battle:this.battle?.snapshot()||null}}
+ state(){return {type:'state',code:this.room.code,style:this.room.style,combatMode:this.room.combatMode||'modern',phase:this.room.phase,online:this.online(),seats:this.room.tokens.map(Boolean),battle:this.battle?.snapshot()||null}}
  broadcast(){if(!this.room)return;let message=this.state();for(const s of this.sockets)this.send(s,message)}
  stop(){if(this.timer!==null){clearInterval(this.timer);this.timer=null}}
  startTimer(){
@@ -43,8 +43,8 @@ export class NavalRoom {
    if(this.room)return json({error:'Room already exists'},409);
    const body=await request.json();
    if(this.room)return json({error:'Room already exists'},409);
-   this.room={code:body.code,style:body.style==='random'?'random':'themed',tokens:[token(),null],phase:'lobby',expires:Date.now()+ROOM_LIFETIME};
-   this.battle=createBattle(this.room.style);
+   this.room={code:body.code,style:body.style==='random'?'random':'themed',combatMode:body.combatMode==='ancient'?'ancient':'modern',tokens:[token(),null],phase:'lobby',expires:Date.now()+ROOM_LIFETIME};
+   this.battle=createBattle(this.room.style,null,null,this.room.combatMode);
    await this.persist();await this.ctx.storage.setAlarm(this.room.expires);
    return json({code:this.room.code,token:this.room.tokens[0],side:0},201)
   }
@@ -75,7 +75,7 @@ export class NavalRoom {
     if(msg.type==='start'||msg.type==='rematch'){
      let phase=msg.type==='start'?'lobby':'finished';
      if(side!==0||this.room.phase!==phase||!this.ready()){this.send(server,{type:'error',message:'Both players must be connected and the host must start.'});return}
-     if(phase==='finished')this.battle=createBattle(this.room.style,null,this.battle.snapshot().map.name);
+     if(phase==='finished')this.battle=createBattle(this.room.style,null,this.battle.snapshot().map.name,this.room.combatMode);
      this.room.phase='playing';this.ctx.waitUntil(this.persist());this.startTimer();this.broadcast();return
     }
     if(this.room.phase!=='playing'||!this.ready())return;
