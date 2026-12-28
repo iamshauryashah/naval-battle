@@ -5,15 +5,15 @@
 .ship-button{display:flex;flex-direction:column;text-align:left;gap:4px;min-width:calc(33% - 5px);flex:1;padding:10px}.ship-button small{font-size:11px;opacity:.8}.ship-button strong{font-size:13px}.ship-button:disabled{opacity:.4;cursor:default}.ship-health{height:4px;border-radius:3px;background:#607d8070;width:100%;overflow:hidden}.ship-health i{display:block;background:#68dad7;height:100%;border-radius:3px}.active .ship-health i{background:#20515a}.ship-info{border:1px solid #315365;border-radius:9px;padding:10px;margin:10px 0 0;font-size:12px;color:#a8c9d6;line-height:1.5}.classes{margin-top:10px;overflow:auto}.classes table{border-collapse:collapse;width:100%;text-align:left;font-size:12px;white-space:nowrap}.classes th,.classes td{padding:8px 10px;border-bottom:1px solid #254858}.classes th{color:#8bb9c8}.classes td:first-child{font-weight:700;color:#c0f2f1}.classes td:last-child{white-space:normal;min-width:155px}
 </style></head><body><main>
 <header><div><div class="eyebrow">FLEET COMMAND · LIVE SIMULATION</div><h1>Bluewater</h1><p>Archipelago conflict</p></div><div class="controls"><button id="pause">Ⅱ Pause</button><button id="speed">1× Speed</button><button id="reset">↻ New match</button></div></header>
-<div class="hud"><div class="row"><strong style="color:#74e5de">● Azure fleet <span id="blue">0</span></strong><span id="clock" class="muted">00:00</span><strong style="color:#ff937b">Ember fleet <span id="red">0</span> ●</strong></div><div class="meter"><i id="fill" style="width:50%"></i></div><div class="row muted" style="margin-top:7px"><span>300 control points or destroy the rival fleet</span><span id="zones">Neutral waters</span><span id="reinforce">Next reinforcements at 60 points</span></div></div>
+<div class="hud"><div class="row"><strong style="color:#74e5de">● Azure fleet <span id="blue">0</span></strong><span id="clock" class="muted">00:00</span><strong style="color:#ff937b">Ember fleet <span id="red">0</span> ●</strong></div><div class="meter"><i id="fill" style="width:50%"></i></div><div class="row muted" style="margin-top:7px"><span>300 control points or destroy the rival fleet</span><span id="zones">Neutral waters</span><span id="reinforce">Reinforcements every 20 seconds</span></div></div>
 <div class="arena"><canvas id="map" aria-label="Live ocean map. Select a ship using the fleet buttons below and click the map to move it."></canvas><div id="overlay" class="overlay"><div><div class="eyebrow">BLUEWATER CAMPAIGN</div><h2 id="headline" style="font-size:28px;margin:8px 0">Archipelago conflict</h2><p id="intro">Command your fleet across an island-studded sea. Secure relay buoys to earn points and outmaneuver the rival fleet.</p><button class="active" id="begin" style="margin-top:12px">Set sail →</button></div></div></div>
 <div class="lower"><section class="card"><h2>Fleet command</h2><p class="muted">Select a ship, choose an enemy below and press Pursue. You can also click the map to move. Nearby ships engage automatically.</p><div class="chips" id="ships"></div><div id="shipInfo" class="ship-info"></div><div class="chips"><button id="all">Select all</button><button id="auto">Auto assign buoys</button></div><div class="chips"><select id="targetSelect" aria-label="Enemy ship to pursue" style="font:inherit;background:#153747;color:#def4ff;border:1px solid #315a6d;border-radius:9px;padding:9px"></select><button id="pursue">Pursue enemy</button></div><p id="order" class="muted">Select a friendly ship and an enemy to pursue.</p></section>
 <section class="card"><h2>Bridge log</h2><div id="log" class="log" aria-live="polite"></div></section></div>
-<div class="card" style="margin-top:14px"><div class="legend"><span><i class="dot" style="background:#71e5df"></i> Your fleet</span><span><i class="dot" style="background:#ff937b"></i> Rival fleet</span><span><i class="dot" style="background:#e6ca79"></i> Relay buoy</span><span><i class="dot" style="background:#6e9d89"></i> Islands</span></div><details><summary>How to play</summary><p>Move ships near a relay buoy to claim it. Every buoy marked +1 produces one point per second for its owner. If both fleets are nearby, scoring pauses until one side leaves. Ships automatically engage nearby rivals. Select a ship and click an enemy to pursue it. Ships navigate around islands. Sunk ships are removed from play. Assign ships across the map to hold several buoys. Both fleets receive a reinforcement at 60, 120, 180 and 240 control points. Your reserves arrive at the western edge and can be ordered immediately. The rival moves independently. First to 300 points or last surviving fleet wins.</p></details><details><summary>Ship class guide</summary><div class="classes"><table><thead><tr><th>Class</th><th>Hull</th><th>Speed</th><th>Range</th><th>Damage</th><th>Reload</th><th>Role</th></tr></thead><tbody id="classGuide"></tbody></table></div><p class="muted">Speed and range are in map units. Damage is hull points per hit. All ship classes can capture relay buoys.</p></details></div>
+<div class="card" style="margin-top:14px"><div class="legend"><span><i class="dot" style="background:#71e5df"></i> Your fleet</span><span><i class="dot" style="background:#ff937b"></i> Rival fleet</span><span><i class="dot" style="background:#e6ca79"></i> Relay buoy</span><span><i class="dot" style="background:#6e9d89"></i> Islands</span></div><details><summary>How to play</summary><p>Move ships near a relay buoy to claim it. Every buoy marked +1 produces one point per second for its owner. If both fleets are nearby, scoring pauses until one side leaves. Ships automatically engage nearby rivals. Select a ship and click an enemy to pursue it. Ships navigate around islands. Sunk ships are removed from play. Assign ships across the map to hold several buoys. Both fleets receive one reinforcement every 20 seconds of game time, for up to 12 arrivals each. Every new match generates a fresh mirrored archipelago. Your reserves arrive at the western edge and can be ordered immediately. The rival moves independently. First to 300 points or last surviving fleet wins.</p></details><details><summary>Ship class guide</summary><div class="classes"><table><thead><tr><th>Class</th><th>Hull</th><th>Speed</th><th>Range</th><th>Damage</th><th>Reload</th><th>Role</th></tr></thead><tbody id="classGuide"></tbody></table></div><p class="muted">Speed and range are in map units. Damage is hull points per hit. All ship classes can capture relay buoys.</p></details></div>
 </main><script>
 const $=x=>document.getElementById(x), canvas=$('map'),ctx=canvas.getContext('2d');
-const W=1000,H=570,buoys=[{x:240,y:125},{x:490,y:105},{x:750,y:155},{x:340,y:390},{x:640,y:405}];
-const islands=[{x:385,y:235,r:43},{x:610,y:245,r:49},{x:125,y:295,r:38},{x:875,y:315,r:46},{x:490,y:495,r:29}];
+const W=1000,H=570,buoys=[];
+const islands=[];
 const classes=[
  {name:'Corvette',abbr:'CVT',hp:65,speed:72,range:80,damage:8,reload:.8,length:11,width:4,weapon:'gun',role:'Fast scout and relay capturer'},
  {name:'Destroyer',abbr:'DD',hp:100,speed:57,range:115,damage:13,reload:1.3,length:15,width:5,weapon:'gun',role:'Mobile escort and all-rounder'},
@@ -26,7 +26,28 @@ const names=['Albatross','Mistral','Seabird','Skipper','Nautilus','Horizon'];
 const rivalNames=['Cinder','Vesper','Sirocco','Ember','Shade','Tempest'];let reinforcements=[0,0],effects=[],navNodes=[],ships=[],selected=-1,run=false,started=false,done=false,rate=1,score=[0,0],elapsed=0,last=0,aiClock=0,logClock=0,owners=[],scale=1;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function log(t){let d=document.createElement('div');d.textContent=t;$('log').prepend(d);while($('log').children.length>35)$('log').lastChild.remove()}
+function generateMap(){
+ islands.length=0;buoys.length=0;
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ // Mirrored islands and relays give both fleets comparable access.
+ for(let attempt=0;attempt<180&&islands.length<6;attempt++){
+  let x=rand(175,405),y=rand(85,H-85),r=rand(23,42);
+  let pair=[{x,y,r},{x:W-x,y,r}];
+  if(pair[0].x+radius(pair[0])+15>pair[1].x-radius(pair[1]))continue;
+  if(pair.every(p=>islands.every(i=>dist(p,i)>radius(p)+radius(i)+18)))islands.push(...pair);
+ }
+ if(Math.random()<.75){let p={x:W/2,y:rand(85,H-85),r:rand(24,38)};if(islands.every(i=>dist(p,i)>radius(p)+radius(i)+16))islands.push(p)}
+ for(let attempt=0;attempt<180&&buoys.length<4;attempt++){
+  let x=rand(155,410),y=rand(65,H-65),pair=[{x,y},{x:W-x,y}];
+  if(pair.every(p=>safe(p)&&buoys.every(b=>dist(p,b)>100)&&islands.every(i=>dist(p,i)>radius(i)+20)))buoys.push(...pair);
+ }
+ let centers=Array.from({length:20},()=>({x:W/2,y:rand(55,H-55)}));
+ let center=centers.find(p=>safe(p)&&buoys.every(b=>dist(p,b)>95)&&islands.every(i=>dist(p,i)>radius(i)+20));
+ if(center)buoys.push(center);
+ buildNav();
+}
 function init(){
+generateMap();
 run=false;started=false;done=false;selected=-1;score=[0,0];reinforcements=[0,0];$('ships').innerHTML='';elapsed=0;aiClock=0;logClock=0;owners=buoys.map(()=>-1);effects=[];ships=[];
 for(let side=0;side<2;side++)for(let i=0;i<classes.length;i++){
  let x=side?970:30,y=65+i*85,c=classes[i];ships.push({side,name:(side?rivalNames:names)[i],type:c,x,y,tx:x,ty:y,angle:side?Math.PI:0,speed:c.speed,way:[],hp:c.hp,maxHP:c.hp,target:null,attack:0,replan:0,slot:i})}
@@ -45,7 +66,7 @@ function updateUI(){let targets=ships.filter(s=>s.side===1&&s.hp>0),sel=$('targe
 let box=$('ships');let allies=ships.filter(s=>!s.side);if(box.children.length!==allies.length)box.innerHTML='';if(!box.children.length){allies.forEach(s=>{let b=document.createElement('button');b.onclick=()=>{selected=ships.indexOf(s);updateUI()};let title=document.createElement('strong'),detail=document.createElement('small'),meter=document.createElement('span'),fill=document.createElement('i');meter.className='ship-health';meter.append(fill);b.append(title,detail,meter);box.append(b)})}
 ships.filter(s=>!s.side).forEach((s,i)=>{let b=box.children[i];b.children[0].textContent=s.type.abbr+' · '+s.name;b.children[1].textContent=s.type.name+' · '+(s.hp>0?Math.ceil(s.hp/s.maxHP*100)+'%':'SUNK');b.children[2].children[0].style.width=100*s.hp/s.maxHP+'%';b.disabled=s.hp<=0;b.className='ship-button'+(selected===ships.indexOf(s)?' active':'')});
 let st=selected>=0?ships[selected]:null;$('shipInfo').textContent=st?st.type.name+' · '+st.type.role+' | Hull '+Math.ceil(st.hp)+'/'+st.maxHP+' · Speed '+st.speed+' · Range '+st.type.range+' · Damage '+st.type.damage+' per hit · Reload '+st.type.reload+'s'+(st.target&&st.target.hp>0?' · Pursuing '+st.target.name:''):'Six ship classes · '+ships.filter(s=>s.side===0&&s.hp>0).length+' operational. Select a ship for its stats.';
-$('all').className=selected===-1?'active':'';$('blue').textContent=Math.floor(score[0]);$('red').textContent=Math.floor(score[1]);$('fill').style.width=(score[0]+score[1]?100*score[0]/(score[0]+score[1]):50)+'%';$('reinforce').textContent=[0,1].map(side=>(side?'Ember':'Azure')+' reserves: '+(reinforcements[side]>=4?'deployed':'next at '+60*(reinforcements[side]+1)+' pts')).join(' · ');$('zones').textContent=owners.filter(o=>o===0).length+' blue · '+owners.filter(o=>o===1).length+' red buoys';let t=Math.floor(elapsed);$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+$('all').className=selected===-1?'active':'';$('blue').textContent=Math.floor(score[0]);$('red').textContent=Math.floor(score[1]);$('fill').style.width=(score[0]+score[1]?100*score[0]/(score[0]+score[1]):50)+'%';$('reinforce').textContent=[0,1].map(side=>(side?'Ember':'Azure')+' reserves: '+(reinforcements[side]>=MAX_WAVES?'deployed':'next in '+Math.max(0,Math.ceil(WAVE_SECONDS*(reinforcements[side]+1)-elapsed))+'s')).join(' · ');$('zones').textContent=owners.filter(o=>o===0).length+' blue · '+owners.filter(o=>o===1).length+' red buoys';let t=Math.floor(elapsed);$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
 function auto(side){let group=ships.filter(s=>s.side===side&&s.hp>0);let ranked=buoys.map((b,i)=>({b,i,v:(owners[i]===side?80:0)+Math.random()*14})).sort((a,b)=>a.v-b.v);group.forEach((s,i)=>course(s,ranked[i%ranked.length].b))}
 function pursue(group,foe){if(!started||done||!foe||foe.hp<=0)return;group=group.filter(s=>s&&s.side===0&&s.hp>0);if(!group.length)return;for(let s of group){course(s,foe,true);s.target=foe}let who=group.length===1?group[0].name:'Azure fleet';$('order').textContent=who+' pursuing '+foe.name+'.';log(who+' · pursuing '+foe.name)}
 $('pursue').onclick=()=>{let foe=ships.find(s=>s.side===1&&s.name===$('targetSelect').value&&s.hp>0);pursue(selected<0?ships.filter(s=>s.side===0):[ships[selected]],foe)};
@@ -62,15 +83,16 @@ let budget=s.speed*dt;while(budget>0&&s.way.length){let p=s.way[0],l=dist(s,p);i
 function combat(dt){effects.forEach(e=>e.life-=dt);effects=effects.filter(e=>e.life>0);
 let damage=new Map();for(let s of ships){if(s.hp<=0)continue;s.attack-=dt;let foes=ships.filter(f=>canFire(s,f)).sort((a,b)=>dist(s,a)-dist(s,b));let f=foes.includes(s.target)?s.target:foes[0];if(f&&s.attack<=0){s.attack=s.type.reload;damage.set(f,(damage.get(f)||0)+s.type.damage);effects.push({x:s.x,y:s.y,tx:f.x,ty:f.y,side:s.side,weapon:s.type.weapon,life:.55})}}
 for(let [s,d] of damage){s.hp=Math.max(0,s.hp-d);if(!s.hp){s.way=[];s.target=null;log(s.name+' · sunk')}}}
-// Each side earns a reserve ship at 60, 120, 180 and 240 control points.
-const reserveClasses=[1,0,2,1],reserveNames=[['Swift','Tern','Mariner','Pelican'],['Ash','Flare','Solstice','Blaze']];
+// Reinforcements arrive every 20 seconds of simulation time.
+const WAVE_SECONDS=20,MAX_WAVES=12,reserveClasses=[1,0,2,1,3,4,0,5,2,1,0,3];
+const reserveNames=[['Swift','Tern','Mariner','Pelican','Titan','Nereid','Gull','Atlas','Coral','Falcon','Petrel','Beacon'],['Ash','Flare','Solstice','Blaze','Cobalt','Abyss','Sparks','Nova','Emberlight','Vulcan','Dusk','Comet']];
 function checkReinforcements(){
  for(let side=0;side<2;side++){
-  while(reinforcements[side]<4&&score[side]>=60*(reinforcements[side]+1)){
-   let n=reinforcements[side]++,c=classes[reserveClasses[n]],x=side?W-30:30,y=65+n*120;
-   let ship={side,name:reserveNames[side][n],type:c,x,y,tx:x,ty:y,angle:side?Math.PI:0,speed:c.speed,way:[],hp:c.hp,maxHP:c.hp,target:null,attack:0,replan:0,slot:n};
+  while(reinforcements[side]<MAX_WAVES&&elapsed>=WAVE_SECONDS*(reinforcements[side]+1)){
+   let n=reinforcements[side]++,c=classes[reserveClasses[n]],x=side?W-30:30,y=65+(n%6)*85;
+   let ship={side,name:reserveNames[side][n],type:c,x,y,tx:x,ty:y,angle:side?Math.PI:0,speed:c.speed,way:[],hp:c.hp,maxHP:c.hp,target:null,attack:0,replan:0,slot:n%6};
    ships.push(ship);log((side?'Ember':'Azure')+' reinforcement arrived · '+ship.name+' ('+c.name+')');
-   if(side){let b=buoys.reduce((a,b,i)=>owners[i]===1?a:b,buoys[0]);course(ship,b)}
+   if(side){let b=buoys.find((b,i)=>owners[i]!==1)||buoys[0];course(ship,b)}
   }
  }
 }
