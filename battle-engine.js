@@ -1,6 +1,6 @@
 // Authoritative room simulation. Uses the same rules and map generators as solo play.
 export function createBattle(style='themed',saved=null,previousMap=null,mode='modern'){
-const W=1000,H=570,buoys=[];
+let W=1000,H=570;const buoys=[],waterZones=[];
 const islands=[];
 const modernClasses=[
  {name:'Corvette',abbr:'CVT',hp:65,speed:72,range:80,damage:8,reload:.8,length:11,width:4,weapon:'gun',role:'Fast scout and relay capturer'},
@@ -34,9 +34,66 @@ const mapLayouts=[
 ];
 let currentMap=null,mapBag=[],mapSerial=0,mapStyle='themed';
 
-mapStyle=style==='random'?'random':'themed';
+mapStyle=style==='grand'?'grand':style==='random'?'random':'themed';
 const combatMode=(saved?.combatMode||mode)==='ancient'?'ancient':'modern';classes=combatMode==='ancient'?ancientClasses:modernClasses;
 if(previousMap)currentMap=mapLayouts.find(m=>m.name===previousMap)||null;
+
+const grand=()=>W===2500;
+const goal=()=>grand()?2400:300;
+const fleetSize=()=>grand()?24:6;
+const waveSize=()=>grand()?3:1;
+const pointValue=b=>b.value||1;
+const siteRadius=b=>b.captureRadius||48;
+const siteName=(b,i)=>b.name||'Relay '+(i+1);
+function spawnPosition(side,n){
+ if(!grand())return {x:side?W-30:30,y:65+(n%6)*85};
+ let col=Math.floor(n/6)%4,row=n%6;
+ return {x:side?W-45-col*54:45+col*54,y:180+row*210};
+}
+function makeShip(side,n,c,name){
+ let {x,y}=spawnPosition(side,n);
+ return {side,name,type:c,x,y,tx:x,ty:y,angle:side?Math.PI:0,speed:c.speed,way:[],hp:c.hp,maxHP:c.hp,target:null,attack:0,replan:0,slot:n%6};
+}
+function waterSpeed(s){
+ let factor=1;
+ for(let z of waterZones)if(dist(s,z)<z.r)factor*=z.kind==='reef'?.57:z.kind==='storm'?.72:1.28;
+ return factor;
+}
+function generateGrandMap(){
+ islands.length=0;buoys.length=0;waterZones.length=0;
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ const pair=(arr,p)=>arr.push(p,{...p,x:W-p.x,y:H-p.y,tilt:(p.tilt||0)+Math.PI});
+ const types=[['port',2,80,'Harbor'],['fort',3,70,'Citadel'],['trade',2,65,'Trade station'],['relay',1,55,'Relay'],['relay',1,55,'Relay'],['port',2,80,'Harbor'],['fort',3,70,'Citadel']];
+ const coords=[[300,320],[770,260],[510,710],[970,550],[290,1110],[800,1100],[1110,120]];
+ for(let i=0;i<coords.length;i++){
+  let [x,y]=coords[i], [kind,value,captureRadius,label]=types[i];
+  pair(buoys,{x:x+rand(-25,25),y:y+rand(-25,25),kind,value,captureRadius,name:label+' '+(i+1)+' W'});
+  buoys[buoys.length-1].name=label+' '+(i+1)+' E';
+ }
+ buoys.push({x:W/2,y:H/2,kind:'fort',value:3,captureRadius:85,name:'Central Citadel'});
+ for(let i=0;i<1600&&islands.length<18;i++){
+  let p={x:rand(320,W/2-90),y:rand(115,H-115),r:rand(38,75),tilt:rand(-Math.PI,Math.PI),squish:rand(.7,.98),phase:rand(0,Math.PI*2)};
+  let q={...p,x:W-p.x,y:H-p.y};
+  if(dist(p,q)<radius(p)*2+35)continue;
+  if([p,q].every(a=>a.y>radius(a)+28&&H-a.y>radius(a)+28&&islands.every(b=>dist(a,b)>radius(a)+radius(b)+35)&&buoys.every(b=>dist(a,b)>radius(a)+siteRadius(b)+20)))pair(islands,p);
+ }
+ for(let kind of ['reef','storm','current'])for(let i=0,added=0;i<500&&added<3;i++){
+  let p={x:rand(330,W/2-100),y:rand(140,H-140),r:rand(68,110),kind},q={...p,x:W-p.x,y:H-p.y};
+  if(dist(p,q)<p.r*2+25)continue;
+  if([p,q].every(a=>islands.every(b=>dist(a,b)>radius(b)+a.r*.7)&&buoys.every(b=>dist(a,b)>siteRadius(b)+a.r)&&waterZones.every(b=>dist(a,b)>a.r+b.r+20))){pair(waterZones,p);added++}
+ }
+ currentMap={name:'Grand Strategy',desc:'A vast war theater with 24 ships per fleet, strategic harbors, citadels, trade stations, reefs, storms and fast currents. Hold supply routes and capture strongholds for victory.'};
+ mapSerial++;buildNav();
+}
+function controlSites(dt){
+ buoys.forEach((b,i)=>{
+  let nearby=ships.filter(s=>s.hp>0&&dist(s,b)<siteRadius(b)),near=[0,1].map(side=>nearby.some(s=>s.side===side));
+  let own=near[0]&&near[1]?2:near[0]?0:near[1]?1:owners[i]===2?-1:owners[i];
+  if(own!==owners[i]){owners[i]=own;log(siteName(b,i)+' · '+(own===2?'contested':own===0?'Azure secured':own===1?'Ember secured':'neutral'))}
+  if(own===0||own===1){score[own]+=dt*pointValue(b);if(b.kind==='port')for(let s of nearby)if(s.side===own)s.hp=Math.min(s.maxHP,s.hp+dt*4)}
+ });
+}
+
 function generateUnchartedMap(){
  const rand=(a,b)=>a+Math.random()*(b-a);
  const count=2+Math.floor(Math.random()*7);
@@ -70,6 +127,8 @@ function generateUnchartedMap(){
 }
 
 function generateMap(){
+ W=mapStyle==='grand'?2500:1000;H=mapStyle==='grand'?1425:570;waterZones.length=0;
+ if(mapStyle==='grand'){generateGrandMap();return}
  if(mapStyle==='random'){generateUnchartedMap();return}
  const rand=(a,b)=>a+Math.random()*(b-a);
  if(!mapBag.length){
@@ -104,11 +163,21 @@ function generateMap(){
 const radius=i=>(i.r+12)*1.18+24;
 function safe(p){return p.x>=24&&p.x<=W-24&&p.y>=24&&p.y<=H-24&&islands.every(i=>dist(p,i)>=radius(i))}
 function clear(a,b){return islands.every(i=>{let dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((i.x-a.x)*dx+(i.y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(a.x+t*dx-i.x,a.y+t*dy-i.y)>=radius(i)})}
-function buildNav(){navNodes=[];for(let i of islands){let r=(radius(i)+3)/Math.cos(Math.PI/24);for(let k=0;k<24;k++){let a=k*Math.PI*2/24,p={x:i.x+Math.cos(a)*r,y:i.y+Math.sin(a)*r};if(safe(p))navNodes.push(p)}}}
-function destination(p){p={x:Math.max(24,Math.min(W-24,p.x)),y:Math.max(24,Math.min(H-24,p.y))};if(safe(p))return p;let candidates=navNodes.filter(safe);return candidates.reduce((a,b)=>dist(b,p)<dist(a,p)?b:a,candidates[0])}
-function route(start,end){if(clear(start,end))return [end];let nodes=[start,end,...navNodes],n=nodes.length,d=Array(n).fill(Infinity),prev=Array(n).fill(-1),used=new Set();d[0]=0;
-while(true){let u=-1;for(let j=0;j<n;j++)if(!used.has(j)&&(u<0||d[j]<d[u]))u=j;if(u<0||!Number.isFinite(d[u]))return [];if(u===1)break;used.add(u);for(let v=1;v<n;v++){if(used.has(v))continue;let alt=d[u]+dist(nodes[u],nodes[v]);if(alt<d[v]&&clear(nodes[u],nodes[v])){d[v]=alt;prev[v]=u}}}
-let path=[];for(let u=1;u!==0;u=prev[u])path.unshift(nodes[u]);return path}
+let navEdges=null;
+function buildNav(){navNodes=[];navEdges=null;let steps=grand()?12:24;for(let i of islands){let r=(radius(i)+3)/Math.cos(Math.PI/steps);for(let k=0;k<steps;k++){let a=k*Math.PI*2/steps,p={x:i.x+Math.cos(a)*r,y:i.y+Math.sin(a)*r};if(safe(p))navNodes.push(p)}}}
+function destination(p){p={x:Math.max(24,Math.min(W-24,p.x)),y:Math.max(24,Math.min(H-24,p.y))};if(safe(p))return p;let candidates=navNodes.filter(safe);return candidates.reduce((a,b)=>dist(b,p)<dist(a,p)?b:a,candidates[0])||{x:30,y:30}}
+function route(start,end){
+ if(clear(start,end))return [end];
+ if(!navEdges){navEdges=navNodes.map(()=>[]);for(let i=0;i<navNodes.length;i++)for(let j=i+1;j<navNodes.length;j++)if(clear(navNodes[i],navNodes[j])){let d=dist(navNodes[i],navNodes[j]);navEdges[i].push([j,d]);navEdges[j].push([i,d])}}
+ let n=navNodes.length,d=Array(n).fill(Infinity),prev=Array(n).fill(-1),used=new Uint8Array(n),best=Infinity,lastNode=-1;
+ let endDist=navNodes.map(p=>clear(p,end)?dist(p,end):Infinity);
+ for(let i=0;i<n;i++)if(clear(start,navNodes[i]))d[i]=dist(start,navNodes[i]);
+ while(true){let u=-1;for(let j=0;j<n;j++)if(!used[j]&&(u<0||d[j]<d[u]))u=j;if(u<0||d[u]>=best||!Number.isFinite(d[u]))break;used[u]=1;
+  if(d[u]+endDist[u]<best){best=d[u]+endDist[u];lastNode=u}
+  for(let [v,cost] of navEdges[u])if(!used[v]&&d[u]+cost<d[v]){d[v]=d[u]+cost;prev[v]=u}
+ }
+ if(lastNode<0)return [];let path=[end];for(let u=lastNode;u>=0;u=prev[u])path.unshift(navNodes[u]);return path;
+}
 function course(s,b,keepTarget=false){
  if(s.hp<=0)return;
  const ram=s.type.weapon==='ram';
@@ -117,7 +186,7 @@ function course(s,b,keepTarget=false){
  let k=s.slot,p=destination(ram&&keepTarget?{x:b.x,y:b.y}:{x:b.x+(k%3-1)*14,y:b.y+(Math.floor(k/3)-.5)*24});
  s.tx=p.x;s.ty=p.y;s.way=route(s,p);
 }
-function auto(side){let group=ships.filter(s=>s.side===side&&s.hp>0);let ranked=buoys.map((b,i)=>({b,i,v:(owners[i]===side?80:0)+Math.random()*14})).sort((a,b)=>a.v-b.v);group.forEach((s,i)=>course(s,ranked[i%ranked.length].b))}
+function auto(side){let group=ships.filter(s=>s.side===side&&s.hp>0);let ranked=buoys.map((b,i)=>({b,i,v:(owners[i]===side?80:0)+Math.random()*14-pointValue(b)*3})).sort((a,b)=>a.v-b.v);group.forEach((s,i)=>course(s,ranked[i%ranked.length].b))}
 
 function lineOfFire(s,f){
  if(s.type.weapon==='air')return true;
@@ -136,7 +205,7 @@ function move(s,dt){
   else if(s.replan<=0&&(dist(s.target,{x:s.tx,y:s.ty})>28||!s.way.length)){course(s,s.target,true);s.replan=.4}
  }
  let velocity=ram?Math.min(s.speed,(s.ramMomentum||0)+s.speed*dt*1.5):s.speed;
- let budget=velocity*dt;
+ let budget=velocity*dt*waterSpeed(s);
  while(budget>0&&s.way.length){
   let p=s.way[0],l=dist(s,p);if(l<.01){s.x=p.x;s.y=p.y;s.way.shift();continue}
   let angle=Math.atan2(p.y-s.y,p.x-s.x);
@@ -200,10 +269,13 @@ const reserveNames=[['Swift','Tern','Mariner','Pelican','Titan','Nereid','Gull',
 function checkReinforcements(){
  for(let side=0;side<2;side++){
   while(reinforcements[side]<MAX_WAVES&&elapsed>=WAVE_SECONDS*(reinforcements[side]+1)){
-   let n=reinforcements[side]++,c=classes[reserveClasses[n]],x=side?W-30:30,y=65+(n%6)*85;
-   let ship={side,name:reserveNames[side][n],type:c,x,y,tx:x,ty:y,angle:side?Math.PI:0,speed:c.speed,way:[],hp:c.hp,maxHP:c.hp,target:null,attack:0,replan:0,slot:n%6};
-   ships.push(ship);log((side?'Ember':'Azure')+' reinforcement arrived · '+ship.name+' ('+c.name+')');
-   
+   let n=reinforcements[side]++;
+   for(let j=0;j<waveSize();j++){
+    let c=classes[reserveClasses[(n+j*3)%reserveClasses.length]],idx=n*waveSize()+j;
+    let name=reserveNames[side][n]+(grand()?'-'+(j+1):''),ship=makeShip(side,grand()?idx%24:n,c,name);
+    ships.push(ship);log((side?'Ember':'Azure')+' reinforcement arrived · '+ship.name+' ('+c.name+')');
+    
+   }
   }
  }
 }
@@ -211,10 +283,9 @@ function checkReinforcements(){
 function step(dt){
  if(done)return;
  elapsed+=dt;ships.forEach(s=>move(s,dt));combat(dt);
- buoys.forEach((b,i)=>{let near=[0,1].map(side=>ships.some(s=>s.hp>0&&s.side===side&&dist(s,b)<48));let own=near[0]&&near[1]?2:near[0]?0:near[1]?1:owners[i]===2?-1:owners[i];if(own!==owners[i]){owners[i]=own;log('Relay '+(i+1)+' · '+(own===2?'contested':own===0?'Azure secured':own===1?'Ember secured':'neutral'))}if(own===0||own===1)score[own]+=dt});
- checkReinforcements();
+ controlSites(dt);checkReinforcements();
  let alive=[0,1].map(side=>ships.filter(s=>s.side===side&&s.hp>0).length);
- if(alive.some(n=>!n)||score.some(s=>s>=300)){
+ if(alive.some(n=>!n)||score.some(s=>s>=goal())){
   let eliminated=alive.some(n=>!n),a=eliminated?alive[0]:score[0],b=eliminated?alive[1]:score[1];
   done=true;winner=a===b?-1:a>b?0:1;reason=eliminated?'Fleet elimination':'Control points';log(winner<0?'Draw at sea':(winner===0?'Azure':'Ember')+' wins');
  }
@@ -231,12 +302,12 @@ function command(side,msg){
  }return false
 }
 function forfeit(side){if(!done){done=true;winner=1-side;reason='Opponent left the room';log((side===0?'Azure':'Ember')+' left the room')}}
-function snapshot(){return {combatMode,map:currentMap,islands,buoys,owners,ships:ships.map(({target,...s})=>({...s,targetIndex:target?ships.indexOf(target):-1})),score,elapsed,reinforcements,effects,done,winner,reason,logs}}
+function snapshot(){return {combatMode,width:W,height:H,waterZones,map:currentMap,islands,buoys,owners,ships:ships.map(({target,...s})=>({...s,targetIndex:target?ships.indexOf(target):-1})),score,elapsed,reinforcements,effects,done,winner,reason,logs}}
 if(saved){
- islands.push(...saved.islands);buoys.push(...saved.buoys);currentMap=saved.map;owners=saved.owners;score=saved.score;elapsed=saved.elapsed;reinforcements=saved.reinforcements;effects=saved.effects;done=saved.done;winner=saved.winner;reason=saved.reason;logs=saved.logs;ships=saved.ships.map(({targetIndex,...s})=>({...s,target:null}));saved.ships.forEach((s,i)=>{ships[i].target=ships[s.targetIndex]||null});buildNav();
+ W=saved.width||1000;H=saved.height||570;waterZones.push(...(saved.waterZones||[]));islands.push(...saved.islands);buoys.push(...saved.buoys);currentMap=saved.map;owners=saved.owners;score=saved.score;elapsed=saved.elapsed;reinforcements=saved.reinforcements;effects=saved.effects;done=saved.done;winner=saved.winner;reason=saved.reason;logs=saved.logs;ships=saved.ships.map(({targetIndex,...s})=>({...s,target:null}));saved.ships.forEach((s,i)=>{ships[i].target=ships[s.targetIndex]||null});buildNav();
 }else{
  generateMap();owners=buoys.map(()=>-1);
- for(let side=0;side<2;side++)for(let i=0;i<classes.length;i++){let x=side?970:30,y=65+i*85,c=classes[i];ships.push({side,name:(side?rivalNames:names)[i],type:c,x,y,tx:x,ty:y,angle:side?Math.PI:0,speed:c.speed,way:[],hp:c.hp,maxHP:c.hp,target:null,attack:0,replan:0,slot:i})}
+ for(let side=0;side<2;side++)for(let i=0;i<fleetSize();i++){let c=classes[i%classes.length],name=(side?rivalNames:names)[i%classes.length]+(grand()?'-'+(Math.floor(i/classes.length)+1):'');ships.push(makeShip(side,i,c,name))}
  log('Both fleets ready.');
 }
 return {step,command,snapshot,forfeit,get done(){return done}};

@@ -3,21 +3,21 @@
 *{box-sizing:border-box}body{margin:0;background:#081923;color:#e0f4fa;font:15px system-ui,sans-serif}main{max-width:1300px;margin:auto;padding:22px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.eyebrow{letter-spacing:3px;font-size:11px;color:#74d9df;font-weight:800}h1{font-size:clamp(34px,5vw,60px);letter-spacing:-3px;margin:0}h2{font-size:18px;margin:0}p{color:#a3c2d0;line-height:1.5;margin:6px 0}button{font:inherit;color:#def4ff;background:#153747;border:1px solid #315a6d;border-radius:9px;padding:9px 13px;cursor:pointer}button:hover,button:focus-visible{border-color:#76e7e3}button.active{background:#72e2dc;color:#092c33;font-weight:800}.hud,.card{border:1px solid #244b60;background:#0d2736;border-radius:15px;padding:14px}.hud{margin:18px 0}.meter{height:8px;border-radius:8px;background:#673d42;overflow:hidden;display:flex;margin-top:8px}.meter i{background:#6be2dd;display:block;height:100%;transition:width .2s}.arena{position:relative;border:1px solid #397084;border-radius:16px;overflow:hidden;background:#10374b}canvas{display:block;width:100%;touch-action:none;cursor:crosshair}.overlay{position:absolute;inset:0;background:#071c2bc9;display:grid;place-items:center;text-align:center;padding:20px}.overlay[hidden]{display:none}.overlay div{background:#102e40;padding:25px;border:1px solid #397084;border-radius:18px;max-width:390px}.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.log{font-size:13px;color:#aacbd7;max-height:150px;overflow:auto}.log div{padding:5px 0;border-bottom:1px solid #234354}.muted{font-size:13px;color:#99bacb}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#a9c7d5}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.controls{display:flex;gap:8px;flex-wrap:wrap}details{margin-top:14px}summary{cursor:pointer;color:#a9c7d5}@media(max-width:700px){main{padding:10px}.lower{grid-template-columns:1fr}}
 
 .ship-button{display:flex;flex-direction:column;text-align:left;gap:4px;min-width:calc(33% - 5px);flex:1;padding:10px}.ship-button small{font-size:11px;opacity:.8}.ship-button strong{font-size:13px}.ship-button:disabled{opacity:.4;cursor:default}.ship-health{height:4px;border-radius:3px;background:#607d8070;width:100%;overflow:hidden}.ship-health i{display:block;background:#68dad7;height:100%;border-radius:3px}.active .ship-health i{background:#20515a}.ship-info{border:1px solid #315365;border-radius:9px;padding:10px;margin:10px 0 0;font-size:12px;color:#a8c9d6;line-height:1.5}.classes{margin-top:10px;overflow:auto}.classes table{border-collapse:collapse;width:100%;text-align:left;font-size:12px;white-space:nowrap}.classes th,.classes td{padding:8px 10px;border-bottom:1px solid #254858}.classes th{color:#8bb9c8}.classes td:first-child{font-weight:700;color:#c0f2f1}.classes td:last-child{white-space:normal;min-width:155px}
-.map-style{display:flex;align-items:center;gap:7px;font-size:12px;color:#a3c2d0}.map-style select{font:inherit;font-size:14px;color:#def4ff;background:#153747;border:1px solid #315a6d;border-radius:9px;padding:9px;max-width:100%}.map-style select:focus-visible{outline:2px solid #76e7e3}.room-card{margin-top:14px}.room-card h2{font-size:16px}.room-card p{margin-bottom:0}.room-card input{font:inherit;letter-spacing:1.3px;max-width:155px;text-transform:uppercase;color:#e0f4fa;background:#081b29;border:1px solid #315a6d;border-radius:9px;padding:9px}.room-card [hidden]{display:none!important}.room-card button:disabled,header button:disabled{opacity:.45;cursor:default}.room-card #roomLabel{font-variant-numeric:tabular-nums;color:#9fe7e7}.room-card #roomActive{align-items:center}</style></head><body><main>
-<header><div><div class="eyebrow">FLEET COMMAND · LIVE SIMULATION</div><h1>Bluewater</h1><p id="mapName">Archipelago conflict</p></div><div class="controls"><label class="map-style" for="mapStyle">Map style <select id="mapStyle" title="Choose a map style for the next match"><option value="themed">Themed · balanced</option><option value="random">Fully random · asymmetric</option></select></label><label class="map-style" for="combatMode">Combat <select id="combatMode" title="Choose combat rules for your next match"><option value="modern">Modern naval combat</option><option value="ancient">Ancient · ramming</option></select></label><button id="pause">Ⅱ Pause</button><button id="speed">1× Speed</button><button id="reset">↻ New match</button></div></header>
+.map-style{display:flex;align-items:center;gap:7px;font-size:12px;color:#a3c2d0}.map-style select{font:inherit;font-size:14px;color:#def4ff;background:#153747;border:1px solid #315a6d;border-radius:9px;padding:9px;max-width:100%}.map-style select:focus-visible{outline:2px solid #76e7e3}.room-card{margin-top:14px}.room-card h2{font-size:16px}.room-card p{margin-bottom:0}.room-card input{font:inherit;letter-spacing:1.3px;max-width:155px;text-transform:uppercase;color:#e0f4fa;background:#081b29;border:1px solid #315a6d;border-radius:9px;padding:9px}.room-card [hidden]{display:none!important}.room-card button:disabled,header button:disabled{opacity:.45;cursor:default}.room-card #roomLabel{font-variant-numeric:tabular-nums;color:#9fe7e7}.room-card #roomActive{align-items:center}.map-tools{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:0 0 8px}.map-tools[hidden],#grandLegend[hidden]{display:none!important}.map-tools .controls{align-items:center}#ships{max-height:320px;overflow:auto}#targetSelect{max-width:100%}#grandLegend{margin-top:12px}.map-tools button{padding:6px 11px}</style></head><body><main>
+<header><div><div class="eyebrow">FLEET COMMAND · LIVE SIMULATION</div><h1>Bluewater</h1><p id="mapName">Archipelago conflict</p></div><div class="controls"><label class="map-style" for="mapStyle">Map style <select id="mapStyle" title="Choose a map style for the next match"><option value="themed">Themed · balanced</option><option value="random">Fully random · asymmetric</option><option value="grand">Grand Strategy</option></select></label><label class="map-style" for="combatMode">Combat <select id="combatMode" title="Choose combat rules for your next match"><option value="modern">Modern naval combat</option><option value="ancient">Ancient · ramming</option></select></label><button id="pause">Ⅱ Pause</button><button id="speed">1× Speed</button><button id="reset">↻ New match</button></div></header>
 <section class="card room-card" aria-label="Multiplayer rooms">
 <div class="row"><div><h2>Two-player rooms</h2><p id="roomStatus" class="muted" aria-live="polite">Create a room and invite a friend, or join with their code.</p></div>
 <div class="controls" id="roomJoin"><button id="roomCreate" class="active">Create room</button><input id="roomCode" aria-label="Room code" placeholder="ROOM CODE" maxlength="8" autocomplete="off" spellcheck="false"><button id="roomJoinButton">Join room</button></div>
 <div class="controls" id="roomActive" hidden><strong id="roomLabel"></strong><button id="roomCopy">Copy invite</button><button id="roomLeave">Leave room</button></div></div>
 </section>
-<div class="hud"><div class="row"><strong style="color:#74e5de">● Azure fleet <span id="blue">0</span></strong><span id="clock" class="muted">00:00</span><strong style="color:#ff937b">Ember fleet <span id="red">0</span> ●</strong></div><div class="meter"><i id="fill" style="width:50%"></i></div><div class="row muted" style="margin-top:7px"><span>300 control points or destroy the rival fleet</span><span id="zones">Neutral waters</span><span id="reinforce">Reinforcements every 20 seconds</span></div></div>
-<div class="arena"><canvas id="map" aria-label="Live ocean map. Select a ship using the fleet buttons below and click the map to move it."></canvas><div id="overlay" class="overlay"><div><div class="eyebrow">BLUEWATER CAMPAIGN</div><h2 id="headline" style="font-size:28px;margin:8px 0">Archipelago conflict</h2><p id="intro">Command your fleet across an island-studded sea. Secure relay buoys to earn points and outmaneuver the rival fleet.</p><button class="active" id="begin" style="margin-top:12px">Set sail →</button></div></div></div>
+<div class="hud"><div class="row"><strong style="color:#74e5de">● Azure fleet <span id="blue">0</span></strong><span id="clock" class="muted">00:00</span><strong style="color:#ff937b">Ember fleet <span id="red">0</span> ●</strong></div><div class="meter"><i id="fill" style="width:50%"></i></div><div class="row muted" style="margin-top:7px"><span id="victoryGoal">300 control points or destroy the rival fleet</span><span id="zones">Neutral waters</span><span id="reinforce">Reinforcements every 20 seconds</span></div></div>
+<div id="mapTools" class="map-tools" hidden><div class="controls"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="overview">Overview</button><button id="focusFleet">Focus ship / fleet</button><span id="zoomLabel" class="muted">1×</span></div><span class="muted">Scroll to zoom · drag to pan · click to issue orders</span></div><div class="arena"><canvas id="map" aria-label="Live ocean map. Select a ship using the fleet buttons below and click the map to move it."></canvas><div id="overlay" class="overlay"><div><div class="eyebrow">BLUEWATER CAMPAIGN</div><h2 id="headline" style="font-size:28px;margin:8px 0">Archipelago conflict</h2><p id="intro">Command your fleet across an island-studded sea. Secure relay buoys to earn points and outmaneuver the rival fleet.</p><button class="active" id="begin" style="margin-top:12px">Set sail →</button></div></div></div>
 <div class="lower"><section class="card"><h2>Fleet command</h2><p id="combatHelp" class="muted">Select a ship, choose an enemy below and press Pursue. You can also click the map to move. Nearby ships engage automatically.</p><div class="chips" id="ships"></div><div id="shipInfo" class="ship-info"></div><div class="chips"><button id="all">Select all</button><button id="auto">Auto assign buoys</button></div><div class="chips"><select id="targetSelect" aria-label="Enemy ship to pursue" style="font:inherit;background:#153747;color:#def4ff;border:1px solid #315a6d;border-radius:9px;padding:9px"></select><button id="pursue">Pursue enemy</button></div><p id="order" class="muted">Select a friendly ship and an enemy to pursue.</p></section>
 <section class="card"><h2>Bridge log</h2><div id="log" class="log" aria-live="polite"></div></section></div>
-<div class="card" style="margin-top:14px"><div class="legend"><span><i class="dot" style="background:#71e5df"></i> <span id="azureLegend">Your fleet</span></span><span><i class="dot" style="background:#ff937b"></i> <span id="emberLegend">Rival fleet</span></span><span><i class="dot" style="background:#e6ca79"></i> Relay buoy</span><span><i class="dot" style="background:#6e9d89"></i> Islands</span></div><details><summary>How to play</summary><p>Move ships near a relay buoy to claim it. Every buoy marked +1 produces one point per second for its owner. If both fleets are nearby, scoring pauses until one side leaves. Modern ships engage nearby rivals automatically. In Ancient mode, select an enemy to charge: only moving, bow-first collisions cause damage, with extra damage for striking the side. After ramming, a ship backs off to prepare another charge. No ranged weapons are used. Ships navigate around islands. Sunk ships are removed from play. Assign ships across the map to hold several buoys. Both fleets receive one reinforcement every 20 seconds of game time, for up to 12 arrivals each. Choose Themed for six balanced scenarios, or Fully random for independent island and buoy positions with no symmetry. The selected map style takes effect with the next match. Changing it before setting sail previews a fresh map. Your reserves arrive at the western edge and can be ordered immediately. In solo mode the rival is controlled by the computer. In a two-player room both fleets are controlled by players; the server runs the battle at normal speed and pauses when either player disconnects. First to 300 points or last surviving fleet wins.</p></details><details><summary>Ship class guide</summary><div class="classes"><table><thead><tr><th>Class</th><th>Hull</th><th>Speed</th><th>Range</th><th id="damageHeading">Damage</th><th id="reloadHeading">Reload</th><th>Role</th></tr></thead><tbody id="classGuide"></tbody></table></div><p class="muted" id="classNote">Speed and range are in map units. Damage is hull points per hit. All ship classes can capture relay buoys.</p></details></div>
+<div class="card" style="margin-top:14px"><div class="legend"><span><i class="dot" style="background:#71e5df"></i> <span id="azureLegend">Your fleet</span></span><span><i class="dot" style="background:#ff937b"></i> <span id="emberLegend">Rival fleet</span></span><span><i class="dot" style="background:#e6ca79"></i> Relay buoy</span><span><i class="dot" style="background:#6e9d89"></i> Islands</span></div><div id="grandLegend" hidden class="legend"><span><i class="dot" style="background:#70e2b5"></i> Harbor · repair +2 pts/s</span><span><i class="dot" style="background:#d4a4ff"></i> Citadel · +3 pts/s</span><span><i class="dot" style="background:#e9b567"></i> Trade station · +2 pts/s</span><span><i class="dot" style="background:#46b4a7"></i> Reef · −43% speed</span><span><i class="dot" style="background:#8795bd"></i> Storm · −28% speed</span><span><i class="dot" style="background:#5bb9e2"></i> Current · +28% speed</span></div><details><summary>How to play</summary><p>Move ships near a relay buoy to claim it. Every buoy marked +1 produces one point per second for its owner. If both fleets are nearby, scoring pauses until one side leaves. Modern ships engage nearby rivals automatically. In Ancient mode, select an enemy to charge: only moving, bow-first collisions cause damage, with extra damage for striking the side. After ramming, a ship backs off to prepare another charge. No ranged weapons are used. Ships navigate around islands. Sunk ships are removed from play. Assign ships across the map to hold several buoys. Both fleets receive one reinforcement every 20 seconds of game time, for up to 12 arrivals each. Choose Themed for six balanced scenarios, or Fully random for independent island and buoy positions with no symmetry. The selected map style takes effect with the next match. Changing it before setting sail previews a fresh map. Your reserves arrive at the western edge and can be ordered immediately. In solo mode the rival is controlled by the computer. In a two-player room both fleets are controlled by players; the server runs the battle at normal speed and pauses when either player disconnects. Normal maps end at 300 points. Grand Strategy expands the ocean to 2,500 × 1,425 units with 24 ships per side, 15 strategic objectives and three arrivals per side every 20 seconds for 12 waves. Harbors restore 4 hull per second to nearby friendly ships while held; trade stations and citadels generate 2 and 3 points per second. Reefs and storms slow ships while currents speed them up. Grand Strategy ends at 2,400 points or fleet elimination. Zoom and drag to explore its huge ocean.</p></details><details><summary>Ship class guide</summary><div class="classes"><table><thead><tr><th>Class</th><th>Hull</th><th>Speed</th><th>Range</th><th id="damageHeading">Damage</th><th id="reloadHeading">Reload</th><th>Role</th></tr></thead><tbody id="classGuide"></tbody></table></div><p class="muted" id="classNote">Speed and range are in map units. Damage is hull points per hit. All ship classes can capture relay buoys.</p></details></div>
 </main><script>
 const $=x=>document.getElementById(x), canvas=$('map'),ctx=canvas.getContext('2d');
-const W=1000,H=570,buoys=[];
+let W=1000,H=570;const buoys=[],waterZones=[];
 const islands=[];
 const modernClasses=[
  {name:'Corvette',abbr:'CVT',hp:65,speed:72,range:80,damage:8,reload:.8,length:11,width:4,weapon:'gun',role:'Fast scout and relay capturer'},
@@ -52,10 +52,67 @@ const mapLayouts=[
 ];
 let currentMap=null,mapBag=[],mapSerial=0,mapStyle='themed',combatMode='modern',soloCombatMode='modern';
 let playerSide=0,roomSeat=null,roomSocket=null,roomState=null,roomBusy=false,reconnectTimer=null,reconnectAttempts=0,roomGeneration=0;
-try{if(localStorage.getItem('bluewater-map-style')==='random')mapStyle='random'}catch{}
+try{let style=localStorage.getItem('bluewater-map-style');if(['random','grand','themed'].includes(style))mapStyle=style}catch{}
 $('mapStyle').value=mapStyle;
 try{if(localStorage.getItem('bluewater-combat')==='ancient')soloCombatMode='ancient'}catch{}
 combatMode=soloCombatMode;$('combatMode').value=combatMode;
+
+const grand=()=>W===2500;
+const goal=()=>grand()?2400:300;
+const fleetSize=()=>grand()?24:6;
+const waveSize=()=>grand()?3:1;
+const pointValue=b=>b.value||1;
+const siteRadius=b=>b.captureRadius||48;
+const siteName=(b,i)=>b.name||'Relay '+(i+1);
+function spawnPosition(side,n){
+ if(!grand())return {x:side?W-30:30,y:65+(n%6)*85};
+ let col=Math.floor(n/6)%4,row=n%6;
+ return {x:side?W-45-col*54:45+col*54,y:180+row*210};
+}
+function makeShip(side,n,c,name){
+ let {x,y}=spawnPosition(side,n);
+ return {side,name,type:c,x,y,tx:x,ty:y,angle:side?Math.PI:0,speed:c.speed,way:[],hp:c.hp,maxHP:c.hp,target:null,attack:0,replan:0,slot:n%6};
+}
+function waterSpeed(s){
+ let factor=1;
+ for(let z of waterZones)if(dist(s,z)<z.r)factor*=z.kind==='reef'?.57:z.kind==='storm'?.72:1.28;
+ return factor;
+}
+function generateGrandMap(){
+ islands.length=0;buoys.length=0;waterZones.length=0;
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ const pair=(arr,p)=>arr.push(p,{...p,x:W-p.x,y:H-p.y,tilt:(p.tilt||0)+Math.PI});
+ const types=[['port',2,80,'Harbor'],['fort',3,70,'Citadel'],['trade',2,65,'Trade station'],['relay',1,55,'Relay'],['relay',1,55,'Relay'],['port',2,80,'Harbor'],['fort',3,70,'Citadel']];
+ const coords=[[300,320],[770,260],[510,710],[970,550],[290,1110],[800,1100],[1110,120]];
+ for(let i=0;i<coords.length;i++){
+  let [x,y]=coords[i], [kind,value,captureRadius,label]=types[i];
+  pair(buoys,{x:x+rand(-25,25),y:y+rand(-25,25),kind,value,captureRadius,name:label+' '+(i+1)+' W'});
+  buoys[buoys.length-1].name=label+' '+(i+1)+' E';
+ }
+ buoys.push({x:W/2,y:H/2,kind:'fort',value:3,captureRadius:85,name:'Central Citadel'});
+ for(let i=0;i<1600&&islands.length<18;i++){
+  let p={x:rand(320,W/2-90),y:rand(115,H-115),r:rand(38,75),tilt:rand(-Math.PI,Math.PI),squish:rand(.7,.98),phase:rand(0,Math.PI*2)};
+  let q={...p,x:W-p.x,y:H-p.y};
+  if(dist(p,q)<radius(p)*2+35)continue;
+  if([p,q].every(a=>a.y>radius(a)+28&&H-a.y>radius(a)+28&&islands.every(b=>dist(a,b)>radius(a)+radius(b)+35)&&buoys.every(b=>dist(a,b)>radius(a)+siteRadius(b)+20)))pair(islands,p);
+ }
+ for(let kind of ['reef','storm','current'])for(let i=0,added=0;i<500&&added<3;i++){
+  let p={x:rand(330,W/2-100),y:rand(140,H-140),r:rand(68,110),kind},q={...p,x:W-p.x,y:H-p.y};
+  if(dist(p,q)<p.r*2+25)continue;
+  if([p,q].every(a=>islands.every(b=>dist(a,b)>radius(b)+a.r*.7)&&buoys.every(b=>dist(a,b)>siteRadius(b)+a.r)&&waterZones.every(b=>dist(a,b)>a.r+b.r+20))){pair(waterZones,p);added++}
+ }
+ currentMap={name:'Grand Strategy',desc:'A vast war theater with 24 ships per fleet, strategic harbors, citadels, trade stations, reefs, storms and fast currents. Hold supply routes and capture strongholds for victory.'};
+ mapSerial++;buildNav();
+}
+function controlSites(dt){
+ buoys.forEach((b,i)=>{
+  let nearby=ships.filter(s=>s.hp>0&&dist(s,b)<siteRadius(b)),near=[0,1].map(side=>nearby.some(s=>s.side===side));
+  let own=near[0]&&near[1]?2:near[0]?0:near[1]?1:owners[i]===2?-1:owners[i];
+  if(own!==owners[i]){owners[i]=own;log(siteName(b,i)+' · '+(own===2?'contested':own===0?'Azure secured':own===1?'Ember secured':'neutral'))}
+  if(own===0||own===1){score[own]+=dt*pointValue(b);if(b.kind==='port')for(let s of nearby)if(s.side===own)s.hp=Math.min(s.maxHP,s.hp+dt*4)}
+ });
+}
+
 function generateUnchartedMap(){
  const rand=(a,b)=>a+Math.random()*(b-a);
  const count=2+Math.floor(Math.random()*7);
@@ -89,6 +146,8 @@ function generateUnchartedMap(){
 }
 
 function generateMap(){
+ W=mapStyle==='grand'?2500:1000;H=mapStyle==='grand'?1425:570;waterZones.length=0;
+ if(mapStyle==='grand'){generateGrandMap();return}
  if(mapStyle==='random'){generateUnchartedMap();return}
  const rand=(a,b)=>a+Math.random()*(b-a);
  if(!mapBag.length){
@@ -128,20 +187,29 @@ function updateCombatGuide(){
  $('classGuide').innerHTML=classes.map(c=>'<tr><td>'+c.name+'</td><td>'+c.hp+'</td><td>'+c.speed+'</td><td>'+(ancient?'Contact':c.range)+'</td><td>'+c.damage+'</td><td>'+c.reload+'s</td><td>'+c.role+'</td></tr>').join('');
 }
 function init(){
-combatMode=soloCombatMode;updateCombatGuide();generateMap();
+combatMode=soloCombatMode;$('mapStyle').value=mapStyle;updateCombatGuide();generateMap();resetCamera();
 run=false;started=false;done=false;selected=-1;score=[0,0];reinforcements=[0,0];$('ships').innerHTML='';elapsed=0;aiClock=0;logClock=0;owners=buoys.map(()=>-1);effects=[];ships=[];
-for(let side=0;side<2;side++)for(let i=0;i<classes.length;i++){
- let x=side?970:30,y=65+i*85,c=classes[i];ships.push({side,name:(side?rivalNames:names)[i],type:c,x,y,tx:x,ty:y,angle:side?Math.PI:0,speed:c.speed,way:[],hp:c.hp,maxHP:c.hp,target:null,attack:0,replan:0,slot:i})}
-$('log').innerHTML='';$('order').textContent='Select a ship and issue an order.';log('Six ship classes ready at western anchorage.');$('mapName').textContent=currentMap.name+' · '+islands.length+' islands';$('headline').textContent=currentMap.name;$('intro').textContent=currentMap.desc+(combatMode==='ancient'?' Ancient galleys fight by ramming. Capture relays or sink the rival fleet.':' Capture five relay buoys and command your fleet to victory.');$('begin').textContent='Set sail →';$('overlay').hidden=false;$('pause').textContent='Ⅱ Pause';updateUI();draw()}
+for(let side=0;side<2;side++)for(let i=0;i<fleetSize();i++){let c=classes[i%classes.length],name=(side?rivalNames:names)[i%classes.length]+(grand()?'-'+(Math.floor(i/classes.length)+1):'');ships.push(makeShip(side,i,c,name))}
+$('log').innerHTML='';$('order').textContent='Select a ship and issue an order.';log(fleetSize()+' ships ready at western anchorage.');$('mapName').textContent=currentMap.name+' · '+islands.length+' islands'+(grand()?' · 15 strategic sites':'');$('headline').textContent=currentMap.name;$('intro').textContent=currentMap.desc+(combatMode==='ancient'?' Ancient galleys fight by ramming. Capture relays or sink the rival fleet.':' Capture strategic objectives and command your fleet to victory.');$('begin').textContent='Set sail →';$('overlay').hidden=false;$('pause').textContent='Ⅱ Pause';updateUI();resize()}
 // Conservative circular clearance includes the decorative shoreline and ship hull.
 const radius=i=>(i.r+12)*1.18+24;
 function safe(p){return p.x>=24&&p.x<=W-24&&p.y>=24&&p.y<=H-24&&islands.every(i=>dist(p,i)>=radius(i))}
 function clear(a,b){return islands.every(i=>{let dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((i.x-a.x)*dx+(i.y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(a.x+t*dx-i.x,a.y+t*dy-i.y)>=radius(i)})}
-function buildNav(){navNodes=[];for(let i of islands){let r=(radius(i)+3)/Math.cos(Math.PI/24);for(let k=0;k<24;k++){let a=k*Math.PI*2/24,p={x:i.x+Math.cos(a)*r,y:i.y+Math.sin(a)*r};if(safe(p))navNodes.push(p)}}}
-function destination(p){p={x:Math.max(24,Math.min(W-24,p.x)),y:Math.max(24,Math.min(H-24,p.y))};if(safe(p))return p;let candidates=navNodes.filter(safe);return candidates.reduce((a,b)=>dist(b,p)<dist(a,p)?b:a,candidates[0])}
-function route(start,end){if(clear(start,end))return [end];let nodes=[start,end,...navNodes],n=nodes.length,d=Array(n).fill(Infinity),prev=Array(n).fill(-1),used=new Set();d[0]=0;
-while(true){let u=-1;for(let j=0;j<n;j++)if(!used.has(j)&&(u<0||d[j]<d[u]))u=j;if(u<0||!Number.isFinite(d[u]))return [];if(u===1)break;used.add(u);for(let v=1;v<n;v++){if(used.has(v))continue;let alt=d[u]+dist(nodes[u],nodes[v]);if(alt<d[v]&&clear(nodes[u],nodes[v])){d[v]=alt;prev[v]=u}}}
-let path=[];for(let u=1;u!==0;u=prev[u])path.unshift(nodes[u]);return path}
+let navEdges=null;
+function buildNav(){navNodes=[];navEdges=null;let steps=grand()?12:24;for(let i of islands){let r=(radius(i)+3)/Math.cos(Math.PI/steps);for(let k=0;k<steps;k++){let a=k*Math.PI*2/steps,p={x:i.x+Math.cos(a)*r,y:i.y+Math.sin(a)*r};if(safe(p))navNodes.push(p)}}}
+function destination(p){p={x:Math.max(24,Math.min(W-24,p.x)),y:Math.max(24,Math.min(H-24,p.y))};if(safe(p))return p;let candidates=navNodes.filter(safe);return candidates.reduce((a,b)=>dist(b,p)<dist(a,p)?b:a,candidates[0])||{x:30,y:30}}
+function route(start,end){
+ if(clear(start,end))return [end];
+ if(!navEdges){navEdges=navNodes.map(()=>[]);for(let i=0;i<navNodes.length;i++)for(let j=i+1;j<navNodes.length;j++)if(clear(navNodes[i],navNodes[j])){let d=dist(navNodes[i],navNodes[j]);navEdges[i].push([j,d]);navEdges[j].push([i,d])}}
+ let n=navNodes.length,d=Array(n).fill(Infinity),prev=Array(n).fill(-1),used=new Uint8Array(n),best=Infinity,lastNode=-1;
+ let endDist=navNodes.map(p=>clear(p,end)?dist(p,end):Infinity);
+ for(let i=0;i<n;i++)if(clear(start,navNodes[i]))d[i]=dist(start,navNodes[i]);
+ while(true){let u=-1;for(let j=0;j<n;j++)if(!used[j]&&(u<0||d[j]<d[u]))u=j;if(u<0||d[u]>=best||!Number.isFinite(d[u]))break;used[u]=1;
+  if(d[u]+endDist[u]<best){best=d[u]+endDist[u];lastNode=u}
+  for(let [v,cost] of navEdges[u])if(!used[v]&&d[u]+cost<d[v]){d[v]=d[u]+cost;prev[v]=u}
+ }
+ if(lastNode<0)return [];let path=[end];for(let u=lastNode;u>=0;u=prev[u])path.unshift(navNodes[u]);return path;
+}
 function course(s,b,keepTarget=false){
  if(s.hp<=0)return;
  const ram=s.type.weapon==='ram';
@@ -150,12 +218,12 @@ function course(s,b,keepTarget=false){
  let k=s.slot,p=destination(ram&&keepTarget?{x:b.x,y:b.y}:{x:b.x+(k%3-1)*14,y:b.y+(Math.floor(k/3)-.5)*24});
  s.tx=p.x;s.ty=p.y;s.way=route(s,p);
 }
-function updateUI(){let targets=ships.filter(s=>s.side!==playerSide&&s.hp>0),sel=$('targetSelect'),signature=targets.map(s=>s.name).join('|');if(sel.dataset.signature!==signature){let old=sel.value;sel.innerHTML='';for(let f of targets){let o=document.createElement('option');o.value=f.name;o.textContent=f.name+' · '+f.type.name;sel.append(o)}if(targets.some(f=>f.name===old))sel.value=old;sel.dataset.signature=signature}$('pursue').disabled=!started||done||!targets.length||(selected>=0&&ships[selected].hp<=0);
+function updateUI(){$('victoryGoal').textContent=goal().toLocaleString()+' control points or destroy the rival fleet';$('mapTools').hidden=!grand();$('grandLegend').hidden=!grand();let targets=ships.filter(s=>s.side!==playerSide&&s.hp>0),sel=$('targetSelect'),signature=targets.map(s=>s.name).join('|');if(sel.dataset.signature!==signature){let old=sel.value;sel.innerHTML='';for(let f of targets){let o=document.createElement('option');o.value=f.name;o.textContent=f.name+' · '+f.type.name;sel.append(o)}if(targets.some(f=>f.name===old))sel.value=old;sel.dataset.signature=signature}$('pursue').disabled=!started||done||!targets.length||(selected>=0&&ships[selected].hp<=0);
 let box=$('ships');let allies=ships.filter(s=>s.side===playerSide);if(box.children.length!==allies.length)box.innerHTML='';if(!box.children.length){allies.forEach(s=>{let b=document.createElement('button'),idx=ships.indexOf(s);b.onclick=()=>{selected=idx;updateUI()};let title=document.createElement('strong'),detail=document.createElement('small'),meter=document.createElement('span'),fill=document.createElement('i');meter.className='ship-health';meter.append(fill);b.append(title,detail,meter);box.append(b)})}
 ships.filter(s=>s.side===playerSide).forEach((s,i)=>{let b=box.children[i];b.children[0].textContent=s.type.abbr+' · '+s.name;b.children[1].textContent=s.type.name+' · '+(s.hp>0?Math.ceil(s.hp/s.maxHP*100)+'%':'SUNK');b.children[2].children[0].style.width=100*s.hp/s.maxHP+'%';b.disabled=s.hp<=0;b.className='ship-button'+(selected===ships.indexOf(s)?' active':'')});
 let st=selected>=0?ships[selected]:null;$('shipInfo').textContent=st?st.type.name+' · '+st.type.role+' | Hull '+Math.ceil(st.hp)+'/'+st.maxHP+' · Speed '+st.speed+(st.type.weapon==='ram'?' · Ram force '+st.type.damage+' · Recovery '+st.type.reload+'s'+(st.ramRetreat?' · Backing off':''):' · Range '+st.type.range+' · Damage '+st.type.damage+' per hit · Reload '+st.type.reload+'s')+(st.target&&st.target.hp>0?' · Pursuing '+st.target.name:''):'Six ship classes · '+ships.filter(s=>s.side===playerSide&&s.hp>0).length+' operational. Select a ship for its stats.';
-$('all').className=selected===-1?'active':'';$('blue').textContent=Math.floor(score[0]);$('red').textContent=Math.floor(score[1]);$('fill').style.width=(score[0]+score[1]?100*score[0]/(score[0]+score[1]):50)+'%';$('reinforce').textContent=[0,1].map(side=>(side?'Ember':'Azure')+' reserves: '+(reinforcements[side]>=MAX_WAVES?'deployed':'next in '+Math.max(0,Math.ceil(WAVE_SECONDS*(reinforcements[side]+1)-elapsed))+'s')).join(' · ');$('zones').textContent=owners.filter(o=>o===0).length+' blue · '+owners.filter(o=>o===1).length+' red buoys';let t=Math.floor(elapsed);$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
-function auto(side){let group=ships.filter(s=>s.side===side&&s.hp>0);let ranked=buoys.map((b,i)=>({b,i,v:(owners[i]===side?80:0)+Math.random()*14})).sort((a,b)=>a.v-b.v);group.forEach((s,i)=>course(s,ranked[i%ranked.length].b))}
+$('all').className=selected===-1?'active':'';$('blue').textContent=Math.floor(score[0]);$('red').textContent=Math.floor(score[1]);$('fill').style.width=(score[0]+score[1]?100*score[0]/(score[0]+score[1]):50)+'%';$('reinforce').textContent=[0,1].map(side=>(side?'Ember':'Azure')+' reserves: '+(reinforcements[side]>=MAX_WAVES?'deployed':'next in '+Math.max(0,Math.ceil(WAVE_SECONDS*(reinforcements[side]+1)-elapsed))+'s')).join(' · ');$('zones').textContent=owners.filter(o=>o===0).length+' blue · '+owners.filter(o=>o===1).length+' red '+(grand()?'sites':'buoys');let t=Math.floor(elapsed);$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function auto(side){let group=ships.filter(s=>s.side===side&&s.hp>0);let ranked=buoys.map((b,i)=>({b,i,v:(owners[i]===side?80:0)+Math.random()*14-pointValue(b)*3})).sort((a,b)=>a.v-b.v);group.forEach((s,i)=>course(s,ranked[i%ranked.length].b))}
 function pursue(group,foe){if(!started||done||!foe||foe.hp<=0)return;if(roomSeat){sendRoomOrder({type:'pursue',ship:selected,target:ships.indexOf(foe)},(combatMode==='ancient'?'Ramming ':'Pursuing ')+foe.name);return}group=group.filter(s=>s&&s.side===0&&s.hp>0);if(!group.length)return;for(let s of group){course(s,foe,true);s.target=foe}let who=group.length===1?group[0].name:'Azure fleet';$('order').textContent=who+(combatMode==='ancient'?' charging ':' pursuing ')+foe.name+'.';log(who+(combatMode==='ancient'?' · charging ':' · pursuing ')+foe.name)}
 $('pursue').onclick=()=>{let foe=ships.find(s=>s.side!==playerSide&&s.name===$('targetSelect').value&&s.hp>0);pursue(selected<0?ships.filter(s=>s.side===playerSide):[ships[selected]],foe)};
 function lineOfFire(s,f){
@@ -175,7 +243,7 @@ function move(s,dt){
   else if(s.replan<=0&&(dist(s.target,{x:s.tx,y:s.ty})>28||!s.way.length)){course(s,s.target,true);s.replan=.4}
  }
  let velocity=ram?Math.min(s.speed,(s.ramMomentum||0)+s.speed*dt*1.5):s.speed;
- let budget=velocity*dt;
+ let budget=velocity*dt*waterSpeed(s);
  while(budget>0&&s.way.length){
   let p=s.way[0],l=dist(s,p);if(l<.01){s.x=p.x;s.y=p.y;s.way.shift();continue}
   let angle=Math.atan2(p.y-s.y,p.x-s.x);
@@ -239,21 +307,43 @@ const reserveNames=[['Swift','Tern','Mariner','Pelican','Titan','Nereid','Gull',
 function checkReinforcements(){
  for(let side=0;side<2;side++){
   while(reinforcements[side]<MAX_WAVES&&elapsed>=WAVE_SECONDS*(reinforcements[side]+1)){
-   let n=reinforcements[side]++,c=classes[reserveClasses[n]],x=side?W-30:30,y=65+(n%6)*85;
-   let ship={side,name:reserveNames[side][n],type:c,x,y,tx:x,ty:y,angle:side?Math.PI:0,speed:c.speed,way:[],hp:c.hp,maxHP:c.hp,target:null,attack:0,replan:0,slot:n%6};
-   ships.push(ship);log((side?'Ember':'Azure')+' reinforcement arrived · '+ship.name+' ('+c.name+')');
-   if(side){let b=buoys.find((b,i)=>owners[i]!==1)||buoys[0];course(ship,b)}
+   let n=reinforcements[side]++;
+   for(let j=0;j<waveSize();j++){
+    let c=classes[reserveClasses[(n+j*3)%reserveClasses.length]],idx=n*waveSize()+j;
+    let name=reserveNames[side][n]+(grand()?'-'+(j+1):''),ship=makeShip(side,grand()?idx%24:n,c,name);
+    ships.push(ship);log((side?'Ember':'Azure')+' reinforcement arrived · '+ship.name+' ('+c.name+')');
+    if(side){let b=buoys.find((b,i)=>owners[i]!==1)||buoys[0];course(ship,b)}
+   }
   }
  }
 }
-function tick(dt){elapsed+=dt;ships.forEach(s=>move(s,dt));combat(dt);buoys.forEach((b,i)=>{let near=[0,1].map(side=>ships.some(s=>s.hp>0&&s.side===side&&dist(s,b)<48));let own=near[0]&&near[1]?2:near[0]?0:near[1]?1:owners[i]===2?-1:owners[i];if(own!==owners[i]){owners[i]=own;log('Relay '+(i+1)+' · '+(own===2?'contested':own===0?'Azure secured':own===1?'Ember secured':'neutral'))}if(own===0||own===1)score[own]+=dt});checkReinforcements();aiClock+=dt;if(aiClock>12){aiClock=0;auto(1);for(let s of ships.filter(s=>s.side===1&&s.hp>0)){let f=ships.filter(f=>f.side===0&&f.hp>0&&dist(s,f)<(s.type.weapon==='ram'?230:s.type.range+65)).sort((a,b)=>dist(s,a)-dist(s,b))[0];if(f){course(s,f,true);s.target=f}}}let survivors=[0,1].map(side=>ships.filter(s=>s.side===side&&s.hp>0).length);if(survivors.some(n=>!n)||score.some(s=>s>=300)){done=true;run=false;let eliminated=survivors.some(n=>!n),a=eliminated?survivors[0]:score[0],b=eliminated?survivors[1]:score[1];$('headline').textContent=a===b?'Draw at sea':a>b?'Victory at sea!':'Rival fleet wins';$('intro').textContent=(eliminated?'Fleet elimination · ':'Control points · ')+'Azure '+Math.floor(score[0])+' / Ember '+Math.floor(score[1])+' · '+survivors[0]+' / '+survivors[1]+' ships remaining';$('begin').textContent='Play again';$('overlay').hidden=false;log($('headline').textContent);updateUI()}}
-function draw(){ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);let g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#123e56');g.addColorStop(1,'#092b40');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.strokeStyle='#a5e6ed13';ctx.lineWidth=1;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
-ctx.strokeStyle='#8fd4df25';for(let x=15;x<W;x+=38)for(let y=12;y<H;y+=28){let a=4*Math.sin(x+y);ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+5,y-3+a,x+12,y+a);ctx.stroke()}
+function tick(dt){elapsed+=dt;ships.forEach(s=>move(s,dt));combat(dt);controlSites(dt);checkReinforcements();aiClock+=dt;if(aiClock>12){aiClock=0;auto(1);for(let s of ships.filter(s=>s.side===1&&s.hp>0)){let f=ships.filter(f=>f.side===0&&f.hp>0&&dist(s,f)<(s.type.weapon==='ram'?230:s.type.range+65)).sort((a,b)=>dist(s,a)-dist(s,b))[0];if(f){course(s,f,true);s.target=f}}}let survivors=[0,1].map(side=>ships.filter(s=>s.side===side&&s.hp>0).length);if(survivors.some(n=>!n)||score.some(s=>s>=goal())){done=true;run=false;let eliminated=survivors.some(n=>!n),a=eliminated?survivors[0]:score[0],b=eliminated?survivors[1]:score[1];$('headline').textContent=a===b?'Draw at sea':a>b?'Victory at sea!':'Rival fleet wins';$('intro').textContent=(eliminated?'Fleet elimination · ':'Control points · ')+'Azure '+Math.floor(score[0])+' / Ember '+Math.floor(score[1])+' · '+survivors[0]+' / '+survivors[1]+' ships remaining';$('begin').textContent='Play again';$('overlay').hidden=false;log($('headline').textContent);updateUI()}}
+let zoom=1,camX=0,camY=0;
+function resetCamera(){zoom=1;camX=camY=0;updateZoomLabel()}
+function updateZoomLabel(){$('zoomLabel').textContent=zoom.toFixed(1).replace('.0','')+'×';$('zoomOut').disabled=zoom<=1;$('zoomIn').disabled=zoom>=5}
+function clampCamera(){camX=Math.max(0,Math.min(W-W/zoom,camX));camY=Math.max(0,Math.min(H-H/zoom,camY))}
+function setZoom(value,fx=.5,fy=.5){let x=camX+fx*W/zoom,y=camY+fy*H/zoom;zoom=Math.max(1,Math.min(5,value));camX=x-fx*W/zoom;camY=y-fy*H/zoom;clampCamera();updateZoomLabel();draw()}
+function draw(){ctx.setTransform(canvas.width/W*zoom,0,0,canvas.height/H*zoom,-camX*canvas.width/W*zoom,-camY*canvas.height/H*zoom);let g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#123e56');g.addColorStop(1,'#092b40');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.strokeStyle='#a5e6ed13';ctx.lineWidth=1;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ctx.strokeStyle='#8fd4df25';for(let x=Math.max(15,Math.floor(camX/38)*38);x<Math.min(W,camX+W/zoom+38);x+=grand()?65:38)for(let y=Math.max(12,Math.floor(camY/28)*28);y<Math.min(H,camY+H/zoom+28);y+=grand()?48:28){let a=4*Math.sin(x+y);ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+5,y-3+a,x+12,y+a);ctx.stroke()}
+waterZones.forEach(z=>{
+ const palette={reef:'#46b4a7',storm:'#8795bd',current:'#5bb9e2'},col=palette[z.kind];
+ ctx.fillStyle=col+'20';ctx.strokeStyle=col+'a0';ctx.lineWidth=2;ctx.setLineDash([8,7]);ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+ ctx.save();ctx.translate(z.x,z.y);ctx.strokeStyle=col+'a0';ctx.lineWidth=3;
+ for(let i=-1;i<=1;i++){ctx.beginPath();if(z.kind==='reef'){ctx.moveTo(i*24-12,4);ctx.lineTo(i*24, -12);ctx.lineTo(i*24+12,4)}else if(z.kind==='current'){ctx.moveTo(-30,i*16);ctx.lineTo(30,i*16);ctx.lineTo(18,i*16-8);ctx.moveTo(30,i*16);ctx.lineTo(18,i*16+8)}else{ctx.moveTo(i*24-12,-8);ctx.lineTo(i*24+5,-8);ctx.lineTo(i*24-5,10);ctx.lineTo(i*24+12,10)}ctx.stroke()}
+ ctx.fillStyle=col;ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(z.kind.toUpperCase(),0,z.r*.55);ctx.restore()
+});
 islands.forEach((isl,k)=>{for(let layer=2;layer>=0;layer--){ctx.beginPath();for(let j=0;j<30;j++){let a=j/30*Math.PI*2,r=(isl.r+layer*6)*(1+.10*Math.sin(j*2.1+isl.phase)+.08*Math.cos(j*1.2+isl.phase));let dx=Math.cos(a)*r,dy=Math.sin(a)*r*isl.squish;let x=isl.x+dx*Math.cos(isl.tilt)-dy*Math.sin(isl.tilt),y=isl.y+dx*Math.sin(isl.tilt)+dy*Math.cos(isl.tilt);j?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fillStyle=['#527e70','#9baf85','#669b9b'][layer];ctx.fill()}});
-buoys.forEach((b,i)=>{let color=['#6ee5df','#ff937b','#e6ca79','#e6ca79'][owners[i]<0?3:owners[i]];ctx.fillStyle=color+'18';ctx.strokeStyle=color;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(b.x,b.y,48,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.beginPath();ctx.arc(b.x,b.y,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#092536';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('+1',b.x,b.y+4)});
+buoys.forEach((b,i)=>{
+ let neutral={port:'#70e2b5',fort:'#d4a4ff',trade:'#e9b567',relay:'#e6ca79'}[b.kind]||'#e6ca79';
+ let color=owners[i]===0?'#6ee5df':owners[i]===1?'#ff937b':owners[i]===2?'#e6ca79':neutral;
+ ctx.fillStyle=color+'18';ctx.strokeStyle=color;ctx.lineWidth=grand()?2:1;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(b.x,b.y,siteRadius(b),0,Math.PI*2);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle=color;ctx.beginPath();if(b.kind==='fort'){ctx.rect(b.x-17,b.y-17,34,34)}else if(b.kind==='trade'){ctx.moveTo(b.x,b.y-20);ctx.lineTo(b.x+20,b.y);ctx.lineTo(b.x,b.y+20);ctx.lineTo(b.x-20,b.y);ctx.closePath()}else ctx.arc(b.x,b.y,grand()?18:10,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#092536';ctx.font='bold '+(grand()?18:12)+'px system-ui';ctx.textAlign='center';ctx.fillText('+'+pointValue(b),b.x,b.y+(grand()?6:4));
+ if(grand()){ctx.fillStyle=color;ctx.font='bold 17px system-ui';ctx.fillText(siteName(b,i),b.x,b.y-siteRadius(b)-9);if(b.kind==='port'){ctx.font='14px system-ui';ctx.fillText('REPAIR',b.x,b.y+35)}}
+});
 ships.forEach((s,i)=>{if(s.hp<=0)return;
 let col=s.side?'#ff937b':'#70e5dd',c=s.type,L=c.length,B=c.width;
-if(s.side===playerSide&&(selected===-1||selected===i)){
+if(s.side===playerSide&&(selected===i||selected===-1&&!grand())){
  ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x,s.y,L+5,0,Math.PI*2);ctx.stroke();
  if(selected===i&&c.weapon!=='ram'){ctx.globalAlpha=.24;ctx.lineWidth=1;ctx.setLineDash([7,7]);ctx.beginPath();ctx.arc(s.x,s.y,c.range,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}
  ctx.setLineDash([4,5]);ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(s.x,s.y);s.way.forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);
@@ -271,16 +361,22 @@ if(c.weapon==='ram'){
 else if(c.name==='Carrier'){ctx.moveTo(L,-B*.5);ctx.lineTo(L-5,-B);ctx.lineTo(-L,-B);ctx.lineTo(-L,B);ctx.lineTo(L-5,B);ctx.lineTo(L,B*.5);ctx.closePath();ctx.fill();ctx.fillStyle='#264d5b';ctx.fillRect(-L+3,-B+2,L*2-7,B*2-4);ctx.strokeStyle='#d3e4dd';ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(-L+5,0);ctx.lineTo(L-5,0);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=col;ctx.fillRect(-2,-B,9,4)}
 else {ctx.moveTo(L,0);ctx.lineTo(L*.35,-B);ctx.lineTo(-L,-B*.76);ctx.lineTo(-L,B*.76);ctx.lineTo(L*.35,B);ctx.closePath();ctx.fill();ctx.fillStyle='#174154';ctx.fillRect(-B,-B*.65,B*1.5,B*1.3);let turrets=c.name==='Battleship'?[.62,.27,-.57]:c.name==='Cruiser'?[.55,-.6]:[.5];for(let f of turrets){let x=L*f;ctx.fillStyle='#0e3547';ctx.beginPath();ctx.arc(x,0,B*.45,0,Math.PI*2);ctx.fill();ctx.fillRect(x,-.75,B*.82,1.5)}}
 ctx.restore();
-ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle=col;ctx.fillText(s.name+' · '+c.abbr,s.x,s.y-B-17);ctx.fillStyle='#08212e';ctx.fillRect(s.x-18,s.y-B-12,36,4);ctx.fillStyle=s.hp/s.maxHP>.4?col:'#ffce69';ctx.fillRect(s.x-18,s.y-B-12,36*s.hp/s.maxHP,4)
+ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle=col;if(!grand()||zoom>=1.7||selected===i)ctx.fillText(s.name+' · '+c.abbr,s.x,s.y-B-17);ctx.fillStyle='#08212e';ctx.fillRect(s.x-18,s.y-B-12,36,4);ctx.fillStyle=s.hp/s.maxHP>.4?col:'#ffce69';ctx.fillRect(s.x-18,s.y-B-12,36*s.hp/s.maxHP,4)
 });
 effects.forEach(e=>{ctx.save();let t=1-e.life/.55;if(e.weapon==='ram'){ctx.globalAlpha=Math.max(0,1-t);ctx.strokeStyle='#ffca7a';ctx.lineWidth=2;let x=(e.x+e.tx)/2,y=(e.y+e.ty)/2;ctx.beginPath();ctx.arc(x,y,6+21*t,0,Math.PI*2);ctx.stroke();for(let j=0;j<8;j++){let a=j*Math.PI/4;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*(5+14*t),y+Math.sin(a)*(5+14*t));ctx.lineTo(x+Math.cos(a)*(12+22*t),y+Math.sin(a)*(12+22*t));ctx.stroke()}ctx.restore();return}ctx.globalAlpha=Math.min(1,e.life*4);ctx.strokeStyle=e.weapon==='torpedo'?'#f2eece':e.weapon==='air'?'#e3c77c':e.side?'#ff937b':'#70e5dd';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=e.weapon==='gun'?2:1.5;ctx.setLineDash(e.weapon==='torpedo'?[2,4]:[5,5]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.tx,e.ty);ctx.stroke();ctx.setLineDash([]);if(e.weapon!=='gun'){ctx.beginPath();ctx.arc(e.x+(e.tx-e.x)*t,e.y+(e.ty-e.y)*t,e.weapon==='air'?4:2.5,0,Math.PI*2);ctx.fill()}ctx.beginPath();ctx.arc(e.tx,e.ty,4+t*16,0,Math.PI*2);ctx.stroke();ctx.restore()});
 }
 function resize(){let width=canvas.getBoundingClientRect().width;canvas.style.height=width*H/W+'px';let d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(width*d);canvas.height=Math.round(width*H/W*d);draw()}
-canvas.addEventListener('pointerdown',e=>{if(!started||done)return;let r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};let hit=ships.filter(s=>s.hp>0&&dist(s,p)<s.type.length+9).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(hit&&hit.side===playerSide){selected=ships.indexOf(hit);updateUI();return}let group=selected<0?ships.filter(s=>s.side===playerSide&&s.hp>0):[ships[selected]].filter(s=>s.hp>0);if(hit&&hit.side!==playerSide){pursue(group,hit);return}if(roomSeat){sendRoomOrder({type:'move',ship:selected,x:p.x,y:p.y},'Course set');return}group.forEach(s=>course(s,p));$('order').textContent='Course set for '+(selected<0?'all ships':ships[selected].name)+'.'});
+function mapClick(e){if(!started||done)return;let r=canvas.getBoundingClientRect(),p={x:camX+(e.clientX-r.left)/r.width*W/zoom,y:camY+(e.clientY-r.top)/r.height*H/zoom};let hit=ships.filter(s=>s.hp>0&&dist(s,p)<s.type.length+9).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(hit&&hit.side===playerSide){selected=ships.indexOf(hit);updateUI();return}let group=selected<0?ships.filter(s=>s.side===playerSide&&s.hp>0):[ships[selected]].filter(s=>s.hp>0);if(hit&&hit.side!==playerSide){pursue(group,hit);return}if(roomSeat){sendRoomOrder({type:'move',ship:selected,x:p.x,y:p.y},'Course set');return}group.forEach(s=>course(s,p));$('order').textContent='Course set for '+(selected<0?'all ships':ships[selected].name)+'.'}
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,cx:camX,cy:camY,moved:false};canvas.setPointerCapture?.(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved&&grand()){let r=canvas.getBoundingClientRect();camX=drag.cx-dx/r.width*W/zoom;camY=drag.cy-dy/r.height*H/zoom;clampCamera();draw()}});
+canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved)mapClick(e);drag=null});canvas.addEventListener('pointercancel',()=>drag=null);
+canvas.addEventListener('wheel',e=>{if(!grand())return;e.preventDefault();let r=canvas.getBoundingClientRect();setZoom(zoom*(e.deltaY<0?1.25:.8),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)},{passive:false});
+$('zoomIn').onclick=()=>setZoom(zoom*1.5);$('zoomOut').onclick=()=>setZoom(zoom/1.5);$('overview').onclick=()=>{resetCamera();draw()};$('focusFleet').onclick=()=>{let group=selected>=0?[ships[selected]]:ships.filter(s=>s.side===playerSide&&s.hp>0);if(!group.length)return;zoom=selected>=0?4:2;camX=group.reduce((a,s)=>a+s.x,0)/group.length-W/zoom/2;camY=group.reduce((a,s)=>a+s.y,0)/group.length-H/zoom/2;clampCamera();updateZoomLabel();draw()};
 $('begin').onclick=()=>{if(roomSeat){sendRoomOrder({type:roomState?.phase==='finished'?'rematch':'start'});return}if(done)init();started=true;run=true;updateUI();$('overlay').hidden=true;$('pause').textContent='Ⅱ Pause';log('Match started. Rival fleet underway.');auto(1)};
 $('pause').onclick=()=>{if(!started||done)return;run=!run;$('pause').textContent=run?'Ⅱ Pause':'▶ Resume'};
 $('speed').onclick=()=>{rate=rate===1?2:rate===2?4:1;$('speed').textContent=rate+'× Speed'};
-$('mapStyle').onchange=()=>{mapStyle=$('mapStyle').value==='random'?'random':'themed';try{localStorage.setItem('bluewater-map-style',mapStyle)}catch{}if(!started&&!done)init();else $('order').textContent='Map style set for the next match.'};$('combatMode').onchange=()=>{soloCombatMode=$('combatMode').value==='ancient'?'ancient':'modern';try{localStorage.setItem('bluewater-combat',soloCombatMode)}catch{}if(!started&&!done)init();else $('order').textContent='Combat mode set for the next match.'};$('reset').onclick=init;$('all').onclick=()=>{selected=-1;updateUI()};$('auto').onclick=()=>{if(started&&!done){if(roomSeat){sendRoomOrder({type:'auto'},'Fleet assigned to relay buoys.');return}auto(0);$('order').textContent='Fleet assigned to relay buoys.';log('Azure fleet assigned to relays.')}};
+$('mapStyle').onchange=()=>{mapStyle=$('mapStyle').value;try{localStorage.setItem('bluewater-map-style',mapStyle)}catch{}if(!started&&!done)init();else $('order').textContent='Map style set for the next match.'};$('combatMode').onchange=()=>{soloCombatMode=$('combatMode').value==='ancient'?'ancient':'modern';try{localStorage.setItem('bluewater-combat',soloCombatMode)}catch{}if(!started&&!done)init();else $('order').textContent='Combat mode set for the next match.'};$('reset').onclick=init;$('all').onclick=()=>{selected=-1;updateUI()};$('auto').onclick=()=>{if(started&&!done){if(roomSeat){sendRoomOrder({type:'auto'},'Fleet assigned to relay buoys.');return}auto(0);$('order').textContent='Fleet assigned to relay buoys.';log('Azure fleet assigned to relays.')}};
 function setRoomStatus(msg){if($('roomStatus').textContent!==msg)$('roomStatus').textContent=msg}
 function roomControls(active){
  $('roomJoin').hidden=active;$('roomActive').hidden=!active;
@@ -305,9 +401,10 @@ function renderRoomState(msg){
  let before=roomState?.phase,first=!roomState;roomState=msg;let b=msg.battle;
  let mode=(b?.combatMode||msg.combatMode)==='ancient'?'ancient':'modern';if(mode!==combatMode||first){combatMode=mode;updateCombatGuide()}
  if(b){
+  let oldW=W;W=b.width||1000;H=b.height||570;waterZones.splice(0,waterZones.length,...(b.waterZones||[]));$('mapStyle').value=msg.style||'themed';if(first||oldW!==W||before==='finished'&&msg.phase==='playing')resetCamera();
   islands.splice(0,islands.length,...b.islands);buoys.splice(0,buoys.length,...b.buoys);owners=b.owners;score=b.score;elapsed=b.elapsed;reinforcements=b.reinforcements;effects=b.effects;currentMap=b.map;
   ships=b.ships.map(({targetIndex,...s})=>({...s,target:null}));b.ships.forEach((s,i)=>{ships[i].target=ships[s.targetIndex]||null});
-  let mapLabel=b.map.name+' · '+islands.length+' islands';$('mapName').textContent=mapLabel;
+  let mapLabel=b.map.name+' · '+islands.length+' islands'+(grand()?' · 15 strategic sites':'');$('mapName').textContent=mapLabel;
   if(first||before==='finished'&&msg.phase==='playing'||before==='lobby'&&msg.phase==='playing'){selected=-1;$('ships').innerHTML='';$('targetSelect').dataset.signature='';$('order').textContent='Select a ship and issue an order.'}
   let signature=b.logs.join('\n');if($('log').dataset.signature!==signature){$('log').textContent='';for(let line of b.logs){let el=document.createElement('div');el.textContent=line;$('log').append(el)}$('log').dataset.signature=signature}
  }

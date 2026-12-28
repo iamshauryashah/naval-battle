@@ -43,7 +43,7 @@ export class NavalRoom {
    if(this.room)return json({error:'Room already exists'},409);
    const body=await request.json();
    if(this.room)return json({error:'Room already exists'},409);
-   this.room={code:body.code,style:body.style==='random'?'random':'themed',combatMode:body.combatMode==='ancient'?'ancient':'modern',tokens:[token(),null],phase:'lobby',expires:Date.now()+ROOM_LIFETIME};
+   this.room={code:body.code,style:body.style==='grand'?'grand':body.style==='random'?'random':'themed',combatMode:body.combatMode==='ancient'?'ancient':'modern',tokens:[token(),null],phase:'lobby',expires:Date.now()+ROOM_LIFETIME};
    this.battle=createBattle(this.room.style,null,null,this.room.combatMode);
    await this.persist();await this.ctx.storage.setAlarm(this.room.expires);
    return json({code:this.room.code,token:this.room.tokens[0],side:0},201)

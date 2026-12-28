@@ -16,7 +16,7 @@ export default {
         let body;try{const raw=await request.text();if(raw.length>1024)return json({error:'Request too large'},413);body=JSON.parse(raw)}catch{return json({error:'Invalid request'},400)}
         for(let attempt=0;attempt<3;attempt++){
           const code=roomCode(),stub=env.NAVAL_ROOMS.get(env.NAVAL_ROOMS.idFromName(code));
-          const result=await stub.fetch(new Request(url.origin+'/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,style:body?.style==='random'?'random':'themed',combatMode:body?.combatMode==='ancient'?'ancient':'modern'})}));
+          const result=await stub.fetch(new Request(url.origin+'/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,style:body?.style==='grand'?'grand':body?.style==='random'?'random':'themed',combatMode:body?.combatMode==='ancient'?'ancient':'modern'})}));
           if(result.status!==409)return result;
         }
         return json({error:'Could not allocate room. Try again.'},503);
