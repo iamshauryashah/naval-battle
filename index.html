@@ -467,9 +467,27 @@ function roomControls(active){
  $('emberLegend').textContent=active?(playerSide===1?'Ember (you)':'Ember (opponent)'):'Rival fleet';
 }
 function sessionSave(seat){try{if(seat)sessionStorage.setItem('bluewater-room',JSON.stringify(seat));else sessionStorage.removeItem('bluewater-room')}catch{}}
+function roomResponseError(response,data,path){
+ const action=path==='create'?'Creating a room':path.endsWith('/join')?'Joining the room':'Leaving the room';
+ const ray=response.headers.get('cf-ray');
+ const reference=ray?' (Cloudflare Ray ID: '+ray+')':'';
+ if(typeof data?.error==='string'&&data.error.trim()){
+  if(response.status===401)return action+' requires sign-in. Please sign in and try again.';
+  if(response.status===403)return action+' was denied: '+data.error+reference;
+  return data.error;
+ }
+ if(response.status===403)return action+' was blocked (403 Forbidden) before a valid room response was received. Try refreshing the page. If it persists, share this message with support'+reference+'.';
+ if(response.status===401)return action+' requires sign-in. Please sign in and try again.';
+ return 'Room service returned '+response.status+reference;
+}
 async function roomRequest(path,body){
- let response=await fetch('/api/rooms/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{}),credentials:'same-origin',cache:'no-store'});
- let data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||('Room service returned '+response.status));return data
+ let response;
+ try{response=await fetch('/api/rooms/'+path,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body||{}),credentials:'same-origin',cache:'no-store'})}
+ catch{throw Error('Could not reach the room service. Check your connection and try again.')}
+ let data=await response.json().catch(()=>null);
+ if(!response.ok)throw Error(roomResponseError(response,data,path));
+ if(!data||typeof data!=='object')throw Error('The room service returned an unexpected response. Refresh the page and try again.');
+ return data
 }
 function enterRoom(seat){
  clearTimeout(reconnectTimer);roomGeneration++;if(roomSocket)try{roomSocket.close()}catch{}
