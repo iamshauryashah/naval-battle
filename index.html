@@ -468,15 +468,17 @@ function roomControls(active){
 }
 function sessionSave(seat){try{if(seat)sessionStorage.setItem('bluewater-room',JSON.stringify(seat));else sessionStorage.removeItem('bluewater-room')}catch{}}
 function roomResponseError(response,data,path){
- const action=path==='create'?'Creating a room':path.endsWith('/join')?'Joining the room':'Leaving the room';
+ const action=path==='create'?'Creating a room':(path==='join'||path.endsWith('/join'))?'Joining the room':'Leaving the room';
  const ray=response.headers.get('cf-ray');
+ const server=response.headers.get('server'),type=response.headers.get('content-type');
  const reference=ray?' (Cloudflare Ray ID: '+ray+')':'';
+ const detail=[server?'server: '+server:null,type?'type: '+type.split(';')[0]:null].filter(Boolean).join(', ');
  if(typeof data?.error==='string'&&data.error.trim()){
   if(response.status===401)return action+' requires sign-in. Please sign in and try again.';
   if(response.status===403)return action+' was denied: '+data.error+reference;
   return data.error;
  }
- if(response.status===403)return action+' was blocked (403 Forbidden) before a valid room response was received. Try refreshing the page. If it persists, share this message with support'+reference+'.';
+ if(response.status===403)return action+' was blocked (403 Forbidden) before a valid room response was received. Refresh and retry. If it persists, share this message with support'+reference+(detail?' ('+detail+')':'')+'.';
  if(response.status===401)return action+' requires sign-in. Please sign in and try again.';
  return 'Room service returned '+response.status+reference;
 }
@@ -560,7 +562,7 @@ async function createOrJoin(create){
  if(!create&&!/^[A-HJ-NP-Z2-9]{8}$/.test(code)){setRoomStatus('Enter the eight-character room code.');return}
  if(!create)$('roomCode').value=code;
  roomBusy=true;$('roomCreate').disabled=$('roomJoinButton').disabled=true;setRoomStatus(create?'Creating room…':'Joining room…');
- try{let seat=await roomRequest(create?'create':code+'/join',create?{style:mapStyle,combatMode:soloCombatMode}:{});enterRoom(seat)}
+ try{let seat=await roomRequest(create?'create':'join',create?{style:mapStyle,combatMode:soloCombatMode}:{code});enterRoom(seat)}
  catch(e){setRoomStatus(e.message||'Could not connect to room.')}
  finally{roomBusy=false;$('roomCreate').disabled=$('roomJoinButton').disabled=false}
 }

@@ -21,6 +21,17 @@ export default {
         }
         return json({error:'Could not allocate room. Try again.'},503);
       }
+      // Use a stable public endpoint for joins, just like create. The room
+      // code stays in the JSON body; old invite clients remain compatible.
+      // Both routes pass the same page-access and origin checks above.
+      if(url.pathname==='/api/rooms/join'){
+        if(request.method!=='POST')return json({error:'Method not allowed'},405);
+        let body;try{const raw=await request.text();if(raw.length>1024)return json({error:'Request too large'},413);body=JSON.parse(raw)}catch{return json({error:'Invalid request'},400)}
+        const code=body?.code;
+        if(typeof code!=='string'||!/^[A-HJ-NP-Z2-9]{8}$/.test(code))return json({error:'Enter the eight-character room code.'},400);
+        const stub=env.NAVAL_ROOMS.get(env.NAVAL_ROOMS.idFromName(code));
+        return stub.fetch(new Request(url.origin+'/api/rooms/'+code+'/join',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:'{}'}));
+      }
       const match=url.pathname.match(/^\/api\/rooms\/([A-HJ-NP-Z2-9]{8})\/(join|leave|socket)$/);
       if(!match)return json({error:'Room not found'},404);
       if(match[2]==='socket'&&request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'WebSocket upgrade required'},426);
