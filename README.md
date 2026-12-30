@@ -21,3 +21,61 @@ To enable this in production, deploy the repository as a Cloudflare Worker using
 If the production site currently uses Cloudflare Pages, configure the advanced-mode `_worker.js` to run on every route and create the same `AUTH_SERVICE` service binding in the Pages project. Verify the active production deployment has switched from static-only to Worker-backed access; merely adding this file to GitHub does not guarantee the Cloudflare Pages deployment applies the service binding.
 
 **Verification:** Test guest access and a role temporarily denied in the Admin Console by loading the page directly. Verify those requests are denied and a role allowed by the matrix loads and plays normally. Also check that the Login and Navigation icons appear together and don't block the HUD.
+
+## Hybrid multiplayer networking
+
+The browser prefers native WebSockets through the authenticated
+`/api/rooms/socket` endpoint. It switches to the existing HTTPS room API when
+the handshake fails or the connection stops responding, and probes WebSockets
+again every 20 seconds while HTTPS is working. The first authenticated state
+frame is required before switching back; stale frames and old polling requests
+cannot overwrite newer state. WebSocket health is checked with heartbeats every
+2 seconds, with an 8-second client timeout and a 10-second server lease.
+HTTPS polls every 350 ms during battle (800 ms in a lobby).
+
+Both transports share one authoritative Durable Object simulation, central
+Page Access policy, origin validation and per-room seat tokens. Commands are
+acknowledged and have bounded duplicate detection; unconfirmed commands are
+not automatically replayed. Screens interpolate positions/angles only for
+display, never combat or collision authority. The compact snapshot deduplicates
+ship-class data, removes simulation-only ship fields and rounds display
+coordinates. Older clients and the legacy socket route remain supported.
+No new production dependencies or Durable Object migration are required.
+
+### Local checks
+
+With Node.js 22+ (Node.js 24 used for review):
+
+```sh
+node --test tests/*.test.mjs
+```
+
+Tests cover both network modes, failover and recovery, heartbeat expiry,
+stale frames, acknowledgements, command validation, auth/origin checks,
+room restoration, rematches, all map/combat combinations, and the inline game
+UI logic over a real local HTTP/WebSocket connection. The test harness
+simulates Cloudflare bindings and does not access production.
+
+The optional real-browser test runs when Playwright and Chromium are already
+installed; set `CHROMIUM_PATH` if needed. It intentionally blocks the guest
+WebSocket, verifies fallback, then enables it and verifies live recovery.
+Before release, test the real deployed Cloudflare Worker with a signed-in host
+and an anonymous guest on the previously affected device. Confirm that lobby,
+orders, disconnection/reconnection, the transport label, and Grand Strategy
+performance all work. Verify these checks again after each production release.
+
+
+### Pausing and squadron colors
+
+Either player can pause a live two-player battle. While paused, the server
+freezes the simulation (including reinforcements and scoring) and rejects
+combat orders. Both players must press Resume before play continues.
+A manual pause remains in effect through reconnection; connection-loss
+pauses are separate and recover automatically when both seats return.
+Solo play retains its immediate pause/resume toggle.
+
+Divided friendly fleets have distinct color-coded hulls and numbered
+squadron badges, including reinforcements. Azure/Ember team colors remain
+visible on health bars and stern stripes. Squadron assignments are private
+to each commander; undivided fleets and enemy ships retain their usual team
+colors.

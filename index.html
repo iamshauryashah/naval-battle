@@ -8,14 +8,15 @@
 <section class="card room-card" aria-label="Multiplayer rooms">
 <div class="row"><div><h2>Two-player rooms</h2><p id="roomStatus" class="muted" aria-live="polite">Create a room and invite a friend, or join with their code.</p></div>
 <div class="controls" id="roomJoin"><button id="roomCreate" class="active">Create room</button><input id="roomCode" aria-label="Room code" placeholder="ROOM CODE" maxlength="8" autocomplete="off" spellcheck="false"><button id="roomJoinButton">Join room</button></div>
-<div class="controls" id="roomActive" hidden><strong id="roomLabel"></strong><button id="roomCopy">Copy invite</button><button id="roomLeave">Leave room</button></div></div>
+<div class="controls" id="roomActive" hidden><strong id="roomLabel"></strong><span id="roomTransportLabel" class="muted" aria-live="polite">Connecting…</span><button id="roomCopy">Copy invite</button><button id="roomLeave">Leave room</button></div></div>
 </section>
 <div class="hud"><div class="row"><strong style="color:#74e5de">● Azure fleet <span id="blue">0</span></strong><span id="clock" class="muted">00:00</span><strong style="color:#ff937b">Ember fleet <span id="red">0</span> ●</strong></div><div class="meter"><i id="fill" style="width:50%"></i></div><div class="row muted" style="margin-top:7px"><span id="victoryGoal">300 control points or destroy the rival fleet</span><span id="zones">Neutral waters</span><span id="reinforce">Reinforcements every 20 seconds</span></div></div>
 <section id="squadPanel" class="card squad-panel" aria-label="Squadron command"><div class="row"><div><h2>Fleet organization</h2><p class="muted" id="squadHint">Optional: divide your fleet before setting sail.</p></div><span id="squadStatus" class="muted" aria-live="polite"></span></div><div id="squadButtons" class="chips" aria-label="Select squadron"></div><details id="squadEditor" open><summary>Organize fleet before battle</summary><div class="row squad-settings"><label>Fleet setup <select id="squadCount" aria-label="Fleet organization"></select></label><button id="balanceSquads">Auto-divide evenly</button></div><div id="squadAssignments" class="squad-assignments"></div></details></section><div id="mapTools" class="map-tools" hidden><div class="controls"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="overview">Overview</button><button id="focusFleet">Focus ship / fleet</button><span id="zoomLabel" class="muted">1×</span></div><span class="muted">Scroll to zoom · drag to pan · click to issue orders</span></div><div class="arena"><canvas id="map" aria-label="Live ocean map. Select a ship using the fleet buttons below and click the map to move it."></canvas><div id="overlay" class="overlay"><div><div class="eyebrow">BLUEWATER CAMPAIGN</div><h2 id="headline" style="font-size:28px;margin:8px 0">Archipelago conflict</h2><p id="intro">Command your fleet across an island-studded sea. Secure relay buoys to earn points and outmaneuver the rival fleet.</p><button class="active" id="begin" style="margin-top:12px">Set sail →</button></div></div></div>
 <div class="lower"><section class="card"><h2>Fleet command</h2><p id="combatHelp" class="muted">Select a ship, choose an enemy below and press Pursue. You can also click the map to move. Nearby ships engage automatically.</p><div class="chips" id="ships"></div><div id="shipInfo" class="ship-info"></div><div class="chips"><button id="all">Select all</button><button id="auto">Auto assign buoys</button></div><div class="chips"><select id="targetSelect" aria-label="Enemy ship to pursue" style="font:inherit;background:#153747;color:#def4ff;border:1px solid #315a6d;border-radius:9px;padding:9px"></select><button id="pursue">Pursue enemy</button></div><p id="order" class="muted">Select a friendly ship and an enemy to pursue.</p></section>
 <section class="card"><h2>Bridge log</h2><div id="log" class="log" aria-live="polite"></div></section></div>
-<div class="card" style="margin-top:14px"><div class="legend"><span><i class="dot" style="background:#71e5df"></i> <span id="azureLegend">Your fleet</span></span><span><i class="dot" style="background:#ff937b"></i> <span id="emberLegend">Rival fleet</span></span><span><i class="dot" style="background:#e6ca79"></i> Relay buoy</span><span><i class="dot" style="background:#6e9d89"></i> Islands</span></div><div id="grandLegend" hidden class="legend"><span><i class="dot" style="background:#70e2b5"></i> Harbor · repair +2 pts/s</span><span><i class="dot" style="background:#d4a4ff"></i> Citadel · +3 pts/s</span><span><i class="dot" style="background:#e9b567"></i> Trade station · +2 pts/s</span><span><i class="dot" style="background:#46b4a7"></i> Reef · −43% speed</span><span><i class="dot" style="background:#8795bd"></i> Storm · −28% speed</span><span><i class="dot" style="background:#5bb9e2"></i> Current · +28% speed</span></div><details><summary>How to play</summary><p>Move ships near a relay buoy to claim it. Every buoy marked +1 produces one point per second for its owner. If both fleets are nearby, scoring pauses until one side leaves. Modern ships engage nearby rivals automatically. In Ancient mode, select an enemy to charge: only moving, bow-first collisions cause damage, with extra damage for striking the side. After ramming, a ship backs off to prepare another charge. No ranged weapons are used. Ships navigate around islands. Sunk ships are removed from play. Assign ships across the map to hold several buoys. Both fleets receive one reinforcement every 20 seconds of game time, for up to 12 arrivals each. Choose Themed for six balanced scenarios, or Fully random for independent island and buoy positions with no symmetry. The selected map style takes effect with the next match. Changing it before setting sail previews a fresh map. Your reserves arrive at the western edge and can be ordered immediately. In solo mode the rival is controlled by the computer. In a two-player room both fleets are controlled by players; the server runs the battle at normal speed and pauses when either player disconnects. Fleet division is optional. Leave Fleet setup on Normal (undivided) for the original individual-ship and all-fleet controls. Before setting sail, choose two or more squadrons if you want to divide your fleet, and assign each starting ship to a group. In a divided fleet, use 1–9 or the command buttons to select squadrons; 0 selects the whole fleet. Movement, pursuit/ramming and auto-assignment then affect only the current selection. Reinforcements are distributed according to each squadron's share of the original starting fleet, regardless of losses. With whole ships, arrivals are rounded across successive waves; initially empty squadrons receive none. Normal maps end at 300 points. Grand Strategy expands the ocean to 2,500 × 1,425 units with 24 ships per side, 15 strategic objectives and three arrivals per side every 20 seconds for 12 waves. Harbors restore 4 hull per second to nearby friendly ships while held; trade stations and citadels generate 2 and 3 points per second. Reefs and storms slow ships while currents speed them up. Grand Strategy ends at 2,400 points or fleet elimination. Zoom and drag to explore its huge ocean.</p></details><details><summary>Ship class guide</summary><div class="classes"><table><thead><tr><th>Class</th><th>Hull</th><th>Speed</th><th>Range</th><th id="damageHeading">Damage</th><th id="reloadHeading">Reload</th><th>Role</th></tr></thead><tbody id="classGuide"></tbody></table></div><p class="muted" id="classNote">Speed and range are in map units. Damage is hull points per hit. All ship classes can capture relay buoys.</p></details></div>
-</main><script>
+<div class="card" style="margin-top:14px"><div class="legend"><span><i class="dot" style="background:#71e5df"></i> <span id="azureLegend">Your fleet</span></span><span><i class="dot" style="background:#ff937b"></i> <span id="emberLegend">Rival fleet</span></span><span><i class="dot" style="background:#e6ca79"></i> Relay buoy</span><span><i class="dot" style="background:#6e9d89"></i> Islands</span></div><div id="grandLegend" hidden class="legend"><span><i class="dot" style="background:#70e2b5"></i> Harbor · repair +2 pts/s</span><span><i class="dot" style="background:#d4a4ff"></i> Citadel · +3 pts/s</span><span><i class="dot" style="background:#e9b567"></i> Trade station · +2 pts/s</span><span><i class="dot" style="background:#46b4a7"></i> Reef · −43% speed</span><span><i class="dot" style="background:#8795bd"></i> Storm · −28% speed</span><span><i class="dot" style="background:#5bb9e2"></i> Current · +28% speed</span></div><details><summary>How to play</summary><p>Move ships near a relay buoy to claim it. Every buoy marked +1 produces one point per second for its owner. If both fleets are nearby, scoring pauses until one side leaves. Modern ships engage nearby rivals automatically. In Ancient mode, select an enemy to charge: only moving, bow-first collisions cause damage, with extra damage for striking the side. After ramming, a ship backs off to prepare another charge. No ranged weapons are used. Ships navigate around islands. Sunk ships are removed from play. Assign ships across the map to hold several buoys. Both fleets receive one reinforcement every 20 seconds of game time, for up to 12 arrivals each. Choose Themed for six balanced scenarios, or Fully random for independent island and buoy positions with no symmetry. The selected map style takes effect with the next match. Changing it before setting sail previews a fresh map. Your reserves arrive at the western edge and can be ordered immediately. In solo mode the rival is controlled by the computer. In a two-player room both fleets are controlled by players; the server runs the battle at normal speed and pauses when either player disconnects. WebSockets are preferred for live play; HTTPS is an automatic fallback, and the connection returns to WebSockets when available. Fleet division is optional. Leave Fleet setup on Normal (undivided) for the original individual-ship and all-fleet controls. Before setting sail, choose two or more squadrons if you want to divide your fleet, and assign each starting ship to a group. In a divided fleet, use 1–9 or the command buttons to select squadrons; 0 selects the whole fleet. Movement, pursuit/ramming and auto-assignment then affect only the current selection. Reinforcements are distributed according to each squadron's share of the original starting fleet, regardless of losses. With whole ships, arrivals are rounded across successive waves; initially empty squadrons receive none. Normal maps end at 300 points. Grand Strategy expands the ocean to 2,500 × 1,425 units with 24 ships per side, 15 strategic objectives and three arrivals per side every 20 seconds for 12 waves. Harbors restore 4 hull per second to nearby friendly ships while held; trade stations and citadels generate 2 and 3 points per second. Reefs and storms slow ships while currents speed them up. Grand Strategy ends at 2,400 points or fleet elimination. Zoom and drag to explore its huge ocean.</p></details><details><summary>Ship class guide</summary><div class="classes"><table><thead><tr><th>Class</th><th>Hull</th><th>Speed</th><th>Range</th><th id="damageHeading">Damage</th><th id="reloadHeading">Reload</th><th>Role</th></tr></thead><tbody id="classGuide"></tbody></table></div><p class="muted" id="classNote">Speed and range are in map units. Damage is hull points per hit. All ship classes can capture relay buoys.</p></details></div>
+</main><script type="module">
+import {RoomTransport,ShipInterpolator} from "./room-transport.js";
 const $=x=>document.getElementById(x), canvas=$('map'),ctx=canvas.getContext('2d');
 let W=1000,H=570;const buoys=[],waterZones=[];
 const islands=[];
@@ -51,7 +52,8 @@ const mapLayouts=[
  {name:'Reef Run',desc:'Eight small islands provide abundant cover and alternate routes.',land:[[205,105,20],[395,125,23],[605,100,19],[795,135,24]],relays:[[175,285],[340,285]]}
 ];
 let currentMap=null,mapBag=[],mapSerial=0,mapStyle='themed',combatMode='modern',soloCombatMode='modern';
-let playerSide=0,roomSeat=null,roomSocket=null,roomState=null,roomBusy=false,roomConnected=false,roomPollAbort=null,reconnectTimer=null,reconnectAttempts=0,roomGeneration=0;
+let playerSide=0,roomSeat=null,roomTransport=null,roomState=null,roomBusy=false,roomConnected=false,roomGeneration=0;
+const interpolation=new ShipInterpolator();let lastRoomFrame=0,lastRoomMode=null;
 try{let style=localStorage.getItem('bluewater-map-style');if(['random','grand','themed'].includes(style))mapStyle=style}catch{}
 $('mapStyle').value=mapStyle;
 try{if(localStorage.getItem('bluewater-combat')==='ancient')soloCombatMode='ancient'}catch{}
@@ -192,6 +194,10 @@ const alliedShips=()=>ships.filter(s=>s.side===playerSide);
 const groupOf=s=>squadAssignments[s?.name]||1;
 const squadLimit=()=>Math.min(9,fleetSize());
 const dividedFleet=()=>squadCount>1;
+const teamColor=s=>s.side?'#ff937b':'#70e5dd';
+const shipColor=s=>dividedFleet()&&s.side===playerSide?squadColors[groupOf(s)-1]:teamColor(s);
+const roomBattlePaused=()=>!!roomSeat&&(!roomConnected||!roomState?.online.every(Boolean)||!!roomState?.paused);
+
 const squadEditable=()=>!roomSeat?!started&&!done:roomState?.phase==='lobby'||roomState?.phase==='finished';
 const startingAllies=()=>alliedShips().slice(0,fleetSize());
 function squadStorageKey(){return roomSeat?'bluewater-squads-'+roomSeat.code+'-'+playerSide:null}
@@ -248,7 +254,7 @@ function updateSquadUI(){
  $('squadButtons').hidden=!dividedFleet();
  $('squadAssignments').hidden=!dividedFleet();
  $('balanceSquads').hidden=!dividedFleet();
- $('squadHint').textContent=editing?(dividedFleet()?'Assign starting ships to squadrons. Reinforcements follow each squadron’s original share.':'Normal fleet controls are enabled. Choose two or more squadrons to divide your fleet.'):'Press 1–9 to select a squadron, or 0 for the whole fleet. Click an individual ship for direct control.';
+ $('squadHint').textContent=editing?(dividedFleet()?'Assign starting ships to color-coded squadrons. Reinforcements follow each squadron’s original share.':'Normal fleet controls are enabled. Choose two or more squadrons to divide your fleet.'):'Press 1–9 to select a color-coded squadron, or 0 for the whole fleet. Team colors stay on each ship’s stern.';
  $('squadStatus').textContent=selectionName()+' · '+commandGroup().length+' operational';
  let buttons=$('squadButtons'),signature=[squadCount,...counts,...weights,editing,selected,selectedSquad,alive.length].join('|');
  if(signature!==squadButtonSignature){squadButtonSignature=signature;buttons.innerHTML='';for(let g=0;g<=squadCount;g++){let b=document.createElement('button');b.type='button';b.className='squad-pick'+(selected===-1&&selectedSquad===g?' active':'');b.setAttribute('aria-pressed',String(selected===-1&&selectedSquad===g));b.disabled=g>0&&counts[g-1]===0&&!editing;
@@ -299,13 +305,13 @@ function course(s,b,keepTarget=false){
  let k=s.slot,p=destination(ram&&keepTarget?{x:b.x,y:b.y}:{x:b.x+(k%3-1)*14,y:b.y+(Math.floor(k/3)-.5)*24});
  s.tx=p.x;s.ty=p.y;s.way=route(s,p);
 }
-function updateUI(){updateSquadUI();$('victoryGoal').textContent=goal().toLocaleString()+' control points or destroy the rival fleet';$('mapTools').hidden=!grand();$('grandLegend').hidden=!grand();let targets=ships.filter(s=>s.side!==playerSide&&s.hp>0),sel=$('targetSelect'),signature=targets.map(s=>s.name).join('|');if(sel.dataset.signature!==signature){let old=sel.value;sel.innerHTML='';for(let f of targets){let o=document.createElement('option');o.value=f.name;o.textContent=f.name+' · '+f.type.name;sel.append(o)}if(targets.some(f=>f.name===old))sel.value=old;sel.dataset.signature=signature}$('pursue').disabled=!started||done||!targets.length||!commandGroup().length;
+function updateUI(){updateSquadUI();$('victoryGoal').textContent=goal().toLocaleString()+' control points or destroy the rival fleet';$('mapTools').hidden=!grand();$('grandLegend').hidden=!grand();let targets=ships.filter(s=>s.side!==playerSide&&s.hp>0),sel=$('targetSelect'),signature=targets.map(s=>s.name).join('|');if(sel.dataset.signature!==signature){let old=sel.value;sel.innerHTML='';for(let f of targets){let o=document.createElement('option');o.value=f.name;o.textContent=f.name+' · '+f.type.name;sel.append(o)}if(targets.some(f=>f.name===old))sel.value=old;sel.dataset.signature=signature}$('pursue').disabled=!started||done||roomBattlePaused()||!targets.length||!commandGroup().length;
 let box=$('ships');let allies=ships.filter(s=>s.side===playerSide);if(box.children.length!==allies.length)box.innerHTML='';if(!box.children.length){allies.forEach(s=>{let b=document.createElement('button'),idx=ships.indexOf(s);b.onclick=()=>chooseShip(idx);let title=document.createElement('strong'),detail=document.createElement('small'),meter=document.createElement('span'),fill=document.createElement('i');meter.className='ship-health';meter.append(fill);b.append(title,detail,meter);box.append(b)})}
-ships.filter(s=>s.side===playerSide).forEach((s,i)=>{let b=box.children[i];b.children[0].textContent=s.type.abbr+' · '+s.name;b.children[1].textContent=(dividedFleet()?'S'+groupOf(s)+' · ':'')+s.type.name+' · '+(s.hp>0?Math.ceil(s.hp/s.maxHP*100)+'%':'SUNK');b.children[2].children[0].style.width=100*s.hp/s.maxHP+'%';b.disabled=s.hp<=0;b.className='ship-button'+((selected===ships.indexOf(s)||selectedSquad&&selected<0&&groupOf(s)===selectedSquad&&s.hp>0)?' active':'')});
+ships.filter(s=>s.side===playerSide).forEach((s,i)=>{let b=box.children[i];b.children[0].textContent=s.type.abbr+' · '+s.name;b.children[1].textContent=(dividedFleet()?'S'+groupOf(s)+' · ':'')+s.type.name+' · '+(s.hp>0?Math.ceil(s.hp/s.maxHP*100)+'%':'SUNK');b.children[2].children[0].style.width=100*s.hp/s.maxHP+'%';b.style.borderLeftColor=dividedFleet()?shipColor(s):teamColor(s);b.style.borderLeftWidth=dividedFleet()?'4px':'1px';b.disabled=s.hp<=0;b.className='ship-button'+((selected===ships.indexOf(s)||selectedSquad&&selected<0&&groupOf(s)===selectedSquad&&s.hp>0)?' active':'')});
 let st=selected>=0?ships[selected]:null;$('shipInfo').textContent=st?st.type.name+' · '+st.type.role+' | Hull '+Math.ceil(st.hp)+'/'+st.maxHP+' · Speed '+st.speed+(st.type.weapon==='ram'?' · Ram force '+st.type.damage+' · Recovery '+st.type.reload+'s'+(st.ramRetreat?' · Backing off':''):' · Range '+st.type.range+' · Damage '+st.type.damage+' per hit · Reload '+st.type.reload+'s')+(st.target&&st.target.hp>0?' · Pursuing '+st.target.name:''):selectionName()+' · '+commandGroup().length+' operational. Select a ship for its stats.';
-$('all').className=selected===-1&&!selectedSquad?'active':'';$('auto').disabled=!started||done||!(dividedFleet()?commandGroup():alliedShips().filter(s=>s.hp>0)).length;$('blue').textContent=Math.floor(score[0]);$('red').textContent=Math.floor(score[1]);$('fill').style.width=(score[0]+score[1]?100*score[0]/(score[0]+score[1]):50)+'%';$('reinforce').textContent=[0,1].map(side=>(side?'Ember':'Azure')+' reserves: '+(reinforcements[side]>=MAX_WAVES?'deployed':'next in '+Math.max(0,Math.ceil(WAVE_SECONDS*(reinforcements[side]+1)-elapsed))+'s')).join(' · ');$('zones').textContent=owners.filter(o=>o===0).length+' blue · '+owners.filter(o=>o===1).length+' red '+(grand()?'sites':'buoys');let t=Math.floor(elapsed);$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+$('all').className=selected===-1&&!selectedSquad?'active':'';$('auto').disabled=!started||done||roomBattlePaused()||!(dividedFleet()?commandGroup():alliedShips().filter(s=>s.hp>0)).length;$('blue').textContent=Math.floor(score[0]);$('red').textContent=Math.floor(score[1]);$('fill').style.width=(score[0]+score[1]?100*score[0]/(score[0]+score[1]):50)+'%';$('reinforce').textContent=[0,1].map(side=>(side?'Ember':'Azure')+' reserves: '+(reinforcements[side]>=MAX_WAVES?'deployed':'next in '+Math.max(0,Math.ceil(WAVE_SECONDS*(reinforcements[side]+1)-elapsed))+'s')).join(' · ');$('zones').textContent=owners.filter(o=>o===0).length+' blue · '+owners.filter(o=>o===1).length+' red '+(grand()?'sites':'buoys');let t=Math.floor(elapsed);$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
 function auto(side,group=ships.filter(s=>s.side===side&&s.hp>0)){let ranked=buoys.map((b,i)=>({b,i,v:(owners[i]===side?80:0)+Math.random()*14-pointValue(b)*3})).sort((a,b)=>a.v-b.v);group.forEach((s,i)=>course(s,ranked[i%ranked.length].b))}
-function pursue(group,foe){if(!started||done||!foe||foe.hp<=0||!group.length)return;if(roomSeat){sendRoomOrder({type:'pursue',...selectionOrder(),target:ships.indexOf(foe)},(combatMode==='ancient'?'Ramming ':'Pursuing ')+foe.name);return}group=group.filter(s=>s&&s.side===0&&s.hp>0);if(!group.length)return;for(let s of group){course(s,foe,true);s.target=foe}let who=selectionName();$('order').textContent=who+(combatMode==='ancient'?' charging ':' pursuing ')+foe.name+'.';log(who+(combatMode==='ancient'?' · charging ':' · pursuing ')+foe.name)}
+function pursue(group,foe){if(!started||done||roomBattlePaused()||!foe||foe.hp<=0||!group.length)return;if(roomSeat){sendRoomOrder({type:'pursue',...selectionOrder(),target:ships.indexOf(foe)},(combatMode==='ancient'?'Ramming ':'Pursuing ')+foe.name);return}group=group.filter(s=>s&&s.side===0&&s.hp>0);if(!group.length)return;for(let s of group){course(s,foe,true);s.target=foe}let who=selectionName();$('order').textContent=who+(combatMode==='ancient'?' charging ':' pursuing ')+foe.name+'.';log(who+(combatMode==='ancient'?' · charging ':' · pursuing ')+foe.name)}
 $('pursue').onclick=()=>{let foe=ships.find(s=>s.side!==playerSide&&s.name===$('targetSelect').value&&s.hp>0);pursue(commandGroup(),foe)};
 function lineOfFire(s,f){
  if(s.type.weapon==='air')return true;
@@ -422,13 +428,15 @@ buoys.forEach((b,i)=>{
  ctx.fillStyle='#092536';ctx.font='bold '+(grand()?18:12)+'px system-ui';ctx.textAlign='center';ctx.fillText('+'+pointValue(b),b.x,b.y+(grand()?6:4));
  if(grand()){ctx.fillStyle=color;ctx.font='bold 17px system-ui';ctx.fillText(siteName(b,i),b.x,b.y-siteRadius(b)-9);if(b.kind==='port'){ctx.font='14px system-ui';ctx.fillText('REPAIR',b.x,b.y+35)}}
 });
-ships.forEach((s,i)=>{if(s.hp<=0)return;
-let col=s.side?'#ff937b':'#70e5dd',c=s.type,L=c.length,B=c.width;
+const displayTime=performance.now();
+ships.forEach((ship,i)=>{if(ship.hp<=0)return;
+const s=roomSeat?{...ship,...interpolation.sample(ship,displayTime)}:ship;
+let col=shipColor(s),team=teamColor(s),c=s.type,L=c.length,B=c.width;
 if(s.side===playerSide&&(selected===i||selected<0&&(selectedSquad?groupOf(s)===selectedSquad:!grand()))){
  ctx.strokeStyle=selectedSquad?squadColors[selectedSquad-1]:col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x,s.y,L+5,0,Math.PI*2);ctx.stroke();
  if(selected===i&&c.weapon!=='ram'){ctx.globalAlpha=.24;ctx.lineWidth=1;ctx.setLineDash([7,7]);ctx.beginPath();ctx.arc(s.x,s.y,c.range,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}
  ctx.setLineDash([4,5]);ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(s.x,s.y);s.way.forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);
- if(s.target&&s.target.hp>0){ctx.strokeStyle='#ffd88a';ctx.beginPath();ctx.arc(s.target.x,s.target.y,s.target.type.length+8,0,Math.PI*2);ctx.stroke()}
+ if(s.target&&s.target.hp>0){ctx.strokeStyle='#ffd88a';ctx.beginPath();let targetPos=roomSeat?interpolation.sample(s.target,displayTime):s.target;ctx.arc(targetPos.x,targetPos.y,s.target.type.length+8,0,Math.PI*2);ctx.stroke()}
 }
 ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle);
 ctx.fillStyle=col;ctx.globalAlpha=.18;ctx.beginPath();ctx.moveTo(-L*.8,-B);ctx.lineTo(-L-18,0);ctx.lineTo(-L*.8,B);ctx.fill();ctx.globalAlpha=1;
@@ -441,24 +449,26 @@ if(c.weapon==='ram'){
 }else if(c.name==='Submarine'){ctx.ellipse(0,0,L,B,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#143645';ctx.fillRect(-3,-2,7,4);ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(-L+3,-B-2);ctx.lineTo(-L+3,B+2);ctx.stroke()}
 else if(c.name==='Carrier'){ctx.moveTo(L,-B*.5);ctx.lineTo(L-5,-B);ctx.lineTo(-L,-B);ctx.lineTo(-L,B);ctx.lineTo(L-5,B);ctx.lineTo(L,B*.5);ctx.closePath();ctx.fill();ctx.fillStyle='#264d5b';ctx.fillRect(-L+3,-B+2,L*2-7,B*2-4);ctx.strokeStyle='#d3e4dd';ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(-L+5,0);ctx.lineTo(L-5,0);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=col;ctx.fillRect(-2,-B,9,4)}
 else {ctx.moveTo(L,0);ctx.lineTo(L*.35,-B);ctx.lineTo(-L,-B*.76);ctx.lineTo(-L,B*.76);ctx.lineTo(L*.35,B);ctx.closePath();ctx.fill();ctx.fillStyle='#174154';ctx.fillRect(-B,-B*.65,B*1.5,B*1.3);let turrets=c.name==='Battleship'?[.62,.27,-.57]:c.name==='Cruiser'?[.55,-.6]:[.5];for(let f of turrets){let x=L*f;ctx.fillStyle='#0e3547';ctx.beginPath();ctx.arc(x,0,B*.45,0,Math.PI*2);ctx.fill();ctx.fillRect(x,-.75,B*.82,1.5)}}
+// Team-colored stern stripe remains visible regardless of squadron hull color.
+if(dividedFleet()&&s.side===playerSide){ctx.fillStyle='#092536';ctx.fillRect(-L+1,-B-1,5,2*B+2);ctx.fillStyle=team;ctx.fillRect(-L+2,-B,3,2*B)}
 ctx.restore();
 if(dividedFleet()&&s.side===playerSide){let g=groupOf(s);ctx.fillStyle=squadColors[g-1];ctx.beginPath();ctx.arc(s.x+L*.6,s.y+B+7,grand()&&zoom<1.7?7:6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#092536';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText(g,s.x+L*.6,s.y+B+10)}
-ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle=col;if(!grand()||zoom>=1.7||selected===i)ctx.fillText(s.name+' · '+c.abbr,s.x,s.y-B-17);ctx.fillStyle='#08212e';ctx.fillRect(s.x-18,s.y-B-12,36,4);ctx.fillStyle=s.hp/s.maxHP>.4?col:'#ffce69';ctx.fillRect(s.x-18,s.y-B-12,36*s.hp/s.maxHP,4)
+ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle=col;if(!grand()||zoom>=1.7||selected===i)ctx.fillText(s.name+' · '+c.abbr,s.x,s.y-B-17);ctx.fillStyle='#08212e';ctx.fillRect(s.x-18,s.y-B-12,36,4);ctx.fillStyle=s.hp/s.maxHP>.4?team:'#ffce69';ctx.fillRect(s.x-18,s.y-B-12,36*s.hp/s.maxHP,4)
 });
 effects.forEach(e=>{ctx.save();let t=1-e.life/.55;if(e.weapon==='ram'){ctx.globalAlpha=Math.max(0,1-t);ctx.strokeStyle='#ffca7a';ctx.lineWidth=2;let x=(e.x+e.tx)/2,y=(e.y+e.ty)/2;ctx.beginPath();ctx.arc(x,y,6+21*t,0,Math.PI*2);ctx.stroke();for(let j=0;j<8;j++){let a=j*Math.PI/4;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*(5+14*t),y+Math.sin(a)*(5+14*t));ctx.lineTo(x+Math.cos(a)*(12+22*t),y+Math.sin(a)*(12+22*t));ctx.stroke()}ctx.restore();return}ctx.globalAlpha=Math.min(1,e.life*4);ctx.strokeStyle=e.weapon==='torpedo'?'#f2eece':e.weapon==='air'?'#e3c77c':e.side?'#ff937b':'#70e5dd';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=e.weapon==='gun'?2:1.5;ctx.setLineDash(e.weapon==='torpedo'?[2,4]:[5,5]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.tx,e.ty);ctx.stroke();ctx.setLineDash([]);if(e.weapon!=='gun'){ctx.beginPath();ctx.arc(e.x+(e.tx-e.x)*t,e.y+(e.ty-e.y)*t,e.weapon==='air'?4:2.5,0,Math.PI*2);ctx.fill()}ctx.beginPath();ctx.arc(e.tx,e.ty,4+t*16,0,Math.PI*2);ctx.stroke();ctx.restore()});
 }
 function resize(){let width=canvas.getBoundingClientRect().width;canvas.style.height=width*H/W+'px';let d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(width*d);canvas.height=Math.round(width*H/W*d);draw()}
-function mapClick(e){if(!started||done)return;let r=canvas.getBoundingClientRect(),p={x:camX+(e.clientX-r.left)/r.width*W/zoom,y:camY+(e.clientY-r.top)/r.height*H/zoom};let hit=ships.filter(s=>s.hp>0&&dist(s,p)<s.type.length+9).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(hit&&hit.side===playerSide){chooseShip(ships.indexOf(hit));return}let group=commandGroup();if(!group.length)return;if(hit&&hit.side!==playerSide){pursue(group,hit);return}if(roomSeat){sendRoomOrder({type:'move',...selectionOrder(),x:p.x,y:p.y},'Course set');return}group.forEach(s=>course(s,p));$('order').textContent='Course set for '+selectionName()+'.'}
+function mapClick(e){if(!started||done||roomBattlePaused())return;let r=canvas.getBoundingClientRect(),p={x:camX+(e.clientX-r.left)/r.width*W/zoom,y:camY+(e.clientY-r.top)/r.height*H/zoom};let now=performance.now(),distanceTo=s=>dist(roomSeat?interpolation.sample(s,now):s,p);let hit=ships.filter(s=>s.hp>0&&distanceTo(s)<s.type.length+9).sort((a,b)=>distanceTo(a)-distanceTo(b))[0];if(hit&&hit.side===playerSide){chooseShip(ships.indexOf(hit));return}let group=commandGroup();if(!group.length)return;if(hit&&hit.side!==playerSide){pursue(group,hit);return}if(roomSeat){sendRoomOrder({type:'move',...selectionOrder(),x:p.x,y:p.y},'Course set');return}group.forEach(s=>course(s,p));$('order').textContent='Course set for '+selectionName()+'.'}
 let drag=null;
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,cx:camX,cy:camY,moved:false};canvas.setPointerCapture?.(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved&&grand()){let r=canvas.getBoundingClientRect();camX=drag.cx-dx/r.width*W/zoom;camY=drag.cy-dy/r.height*H/zoom;clampCamera();draw()}});
 canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved)mapClick(e);drag=null});canvas.addEventListener('pointercancel',()=>drag=null);
 canvas.addEventListener('wheel',e=>{if(!grand())return;e.preventDefault();let r=canvas.getBoundingClientRect();setZoom(zoom*(e.deltaY<0?1.25:.8),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)},{passive:false});
 $('zoomIn').onclick=()=>setZoom(zoom*1.5);$('zoomOut').onclick=()=>setZoom(zoom/1.5);$('overview').onclick=()=>{resetCamera();draw()};$('focusFleet').onclick=()=>{let group=commandGroup();if(!group.length)return;zoom=selected>=0?4:2;camX=group.reduce((a,s)=>a+s.x,0)/group.length-W/zoom/2;camY=group.reduce((a,s)=>a+s.y,0)/group.length-H/zoom/2;clampCamera();updateZoomLabel();draw()};
-$('begin').onclick=()=>{if(roomSeat){sendRoomOrder({type:roomState?.phase==='finished'?'rematch':'start'});return}if(done){init();return}started=true;run=true;updateUI();$('overlay').hidden=true;$('pause').textContent='Ⅱ Pause';log('Match started. Rival fleet underway.');auto(1)};
-$('pause').onclick=()=>{if(!started||done)return;run=!run;$('pause').textContent=run?'Ⅱ Pause':'▶ Resume'};
+$('begin').onclick=()=>{if(roomSeat){sendRoomOrder({type:roomState?.phase==='finished'?'rematch':roomState?.paused?'resume':'start'});return}if(done){init();return}started=true;run=true;updateUI();$('overlay').hidden=true;$('pause').textContent='Ⅱ Pause';log('Match started. Rival fleet underway.');auto(1)};
+$('pause').onclick=()=>{if(!started||done)return;if(roomSeat){if(!roomBattlePaused()||roomState?.paused&&roomState.online.every(Boolean))sendRoomOrder({type:roomState.paused?'resume':'pause'});return}run=!run;$('pause').textContent=run?'Ⅱ Pause':'▶ Resume'};
 $('speed').onclick=()=>{rate=rate===1?2:rate===2?4:1;$('speed').textContent=rate+'× Speed'};
-$('mapStyle').onchange=()=>{mapStyle=$('mapStyle').value;try{localStorage.setItem('bluewater-map-style',mapStyle)}catch{}if(!started&&!done)init();else $('order').textContent='Map style set for the next match.'};$('combatMode').onchange=()=>{soloCombatMode=$('combatMode').value==='ancient'?'ancient':'modern';try{localStorage.setItem('bluewater-combat',soloCombatMode)}catch{}if(!started&&!done)init();else $('order').textContent='Combat mode set for the next match.'};$('reset').onclick=init;$('all').onclick=()=>chooseSquad(0);$('auto').onclick=()=>{let group=dividedFleet()?commandGroup():alliedShips().filter(s=>s.hp>0);if(started&&!done&&group.length){let message=(dividedFleet()?selectionName():'Fleet')+' assigned to relay buoys.';if(roomSeat){sendRoomOrder({type:'auto',...(dividedFleet()?selectionOrder():{ship:-1})},message);return}auto(playerSide,group);$('order').textContent=message;log(message)}};
+$('mapStyle').onchange=()=>{mapStyle=$('mapStyle').value;try{localStorage.setItem('bluewater-map-style',mapStyle)}catch{}if(!started&&!done)init();else $('order').textContent='Map style set for the next match.'};$('combatMode').onchange=()=>{soloCombatMode=$('combatMode').value==='ancient'?'ancient':'modern';try{localStorage.setItem('bluewater-combat',soloCombatMode)}catch{}if(!started&&!done)init();else $('order').textContent='Combat mode set for the next match.'};$('reset').onclick=init;$('all').onclick=()=>chooseSquad(0);$('auto').onclick=()=>{let group=dividedFleet()?commandGroup():alliedShips().filter(s=>s.hp>0);if(started&&!done&&!roomBattlePaused()&&group.length){let message=(dividedFleet()?selectionName():'Fleet')+' assigned to relay buoys.';if(roomSeat){sendRoomOrder({type:'auto',...(dividedFleet()?selectionOrder():{ship:-1})},message);return}auto(playerSide,group);$('order').textContent=message;log(message)}};
 function setRoomStatus(msg){if($('roomStatus').textContent!==msg)$('roomStatus').textContent=msg}
 function roomControls(active){
  $('roomJoin').hidden=active;$('roomActive').hidden=!active;
@@ -492,20 +502,35 @@ async function roomRequest(path,body,signal){
  return data
 }
 function enterRoom(seat){
- clearTimeout(reconnectTimer);roomGeneration++;roomPollAbort?.abort();roomConnected=false;if(roomSocket)try{roomSocket.close()}catch{}
- roomSocket=null;roomSeat=seat;roomState=null;playerSide=seat.side;sessionSave(seat);reconnectAttempts=0;run=false;started=false;done=false;selected=-1;selectedSquad=0;$('squadPanel').hidden=true;
+ roomGeneration++;roomTransport?.stop();roomConnected=false;interpolation.reset();lastRoomFrame=0;lastRoomMode=null;
+ roomSeat=seat;roomState=null;playerSide=seat.side;sessionSave(seat);run=false;started=false;done=false;selected=-1;selectedSquad=0;$('squadPanel').hidden=true;
  $('ships').innerHTML='';$('targetSelect').dataset.signature='';roomControls(true);
- $('roomLabel').textContent=seat.code+' · '+(seat.side?'Ember':'Azure');
+ $('roomLabel').textContent=seat.code+' · '+(seat.side?'Ember':'Azure');$('roomTransportLabel').textContent='Connecting…';
  $('overlay').hidden=false;$('begin').disabled=true;$('headline').textContent='Connecting to room';$('intro').textContent='Synchronizing your fleet.';$('begin').textContent='Connecting…';setRoomStatus('Connecting to room '+seat.code+'…');
- connectRoom();
+ const generation=roomGeneration;
+ roomTransport=new RoomTransport({seat,request:roomRequest,
+  socketFactory:seat=>new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/api/rooms/socket',['bluewater','bluewater-v2','room.'+seat.code,seat.token]),
+  onMode:mode=>{if(generation===roomGeneration)$('roomTransportLabel').textContent=mode==='websocket'?'WebSocket · live':mode==='https'?'HTTPS · fallback':mode==='closed'?'Disconnected':'Connecting…'},
+  onState:(msg,mode)=>{if(generation!==roomGeneration)return;roomConnected=true;renderRoomState(msg,mode)},
+  onDisconnect:(error,terminal)=>{if(generation===roomGeneration)connectionEnded(error,terminal)},
+  onOrderError:error=>{if(generation===roomGeneration)setRoomStatus(error.message)}
+ });
+ roomTransport.start();
 }
-function renderRoomState(msg){
+function renderRoomState(msg,transport){
  let before=roomState?.phase,first=!roomState;roomState=msg;let b=msg.battle;
  let mode=(b?.combatMode||msg.combatMode)==='ancient'?'ancient':'modern';if(mode!==combatMode||first){combatMode=mode;updateCombatGuide()}
  if(b){
   let oldW=W;W=b.width||1000;H=b.height||570;waterZones.splice(0,waterZones.length,...(b.waterZones||[]));$('mapStyle').value=msg.style||'themed';if(first||oldW!==W||before==='finished'&&msg.phase==='playing')resetCamera();
   islands.splice(0,islands.length,...b.islands);buoys.splice(0,buoys.length,...b.buoys);owners=b.owners;score=b.score;elapsed=b.elapsed;reinforcements=b.reinforcements;effects=b.effects;currentMap=b.map;
   ships=b.ships.map(({targetIndex,...s})=>({...s,target:null}));b.ships.forEach((s,i)=>{ships[i].target=ships[s.targetIndex]||null});
+  const frameTime=performance.now(),playing=msg.phase==='playing'&&msg.online.every(Boolean)&&!msg.paused;
+  const previousPlaying=before==='playing'&&lastRoomFrame>0;
+  if(first||before!==msg.phase)interpolation.reset();
+  interpolation.update(ships,frameTime,{smooth:playing&&previousPlaying,
+   duration:lastRoomMode===transport&&lastRoomFrame?frameTime-lastRoomFrame:(transport==='websocket'?120:350),
+   canInterpolate:clear});
+  lastRoomFrame=playing?frameTime:0;lastRoomMode=transport;
   if(first)configureSquads(1,true);else syncSquads();
   let mapLabel=b.map.name+' · '+islands.length+' islands'+(grand()?' · 15 strategic sites':'');$('mapName').textContent=mapLabel;
   if(first||before==='finished'&&msg.phase==='playing'||before==='lobby'&&msg.phase==='playing'){selected=-1;selectedSquad=0;$('ships').innerHTML='';$('targetSelect').dataset.signature='';$('order').textContent='Select a ship and issue an order.'}
@@ -513,6 +538,7 @@ function renderRoomState(msg){
  }
  let ready=msg.online.every(Boolean);let side=roomSeat.side;run=false;started=msg.phase==='playing';done=msg.phase==='finished'||msg.phase==='closed';
  $('begin').disabled=true;$('overlay').hidden=false;
+ $('pause').disabled=!started||!ready||!!(msg.paused&&msg.resumeVotes?.[side]);$('pause').textContent=msg.paused?(msg.resumeVotes?.[side]?'Waiting for opponent':'▶ Resume'):'Ⅱ Pause';
  let opp=msg.online[1-side];
  if(msg.phase==='lobby'){
   setRoomStatus(opp?'Friend connected. Both fleets are ready.':'Waiting for your friend to join. Share the room code or invite link.');
@@ -520,7 +546,13 @@ function renderRoomState(msg){
   $('begin').textContent=side===0?'Start battle':'Waiting for host';$('begin').disabled=side!==0||!ready;
  }else if(msg.phase==='playing'){
   setRoomStatus(ready?'Live multiplayer · You command '+(side?'Ember':'Azure')+'.':'Opponent disconnected. Battle paused until they reconnect.');
-  if(ready)$('overlay').hidden=true;else{$('headline').textContent='Battle paused';$('intro').textContent='Waiting for your opponent to reconnect.';$('begin').textContent='Waiting…'}
+  if(!ready){$('headline').textContent='Battle paused';$('intro').textContent='Waiting for your opponent to reconnect.';$('begin').textContent='Waiting…'}
+  else if(msg.paused){
+   const voted=!!msg.resumeVotes?.[side];
+   $('headline').textContent='Battle paused';$('intro').textContent=voted?'Waiting for your opponent to resume.':'Both players must agree to resume. The battle clock is stopped.';
+   $('begin').textContent=voted?'Waiting for opponent':'▶ Resume battle';$('begin').disabled=voted;
+   setRoomStatus(voted?'Paused · Waiting for your opponent to resume.':'Paused · Both players must resume.');
+  }else $('overlay').hidden=true;
  }else{
   let finished=b?.done;let title=finished?(b.winner===-1?'Draw at sea':b.winner===side?'Victory at sea!':'Rival fleet wins'):'Room closed';
   $('headline').textContent=title;$('intro').textContent=finished?b.reason+' · Azure '+Math.floor(score[0])+' / Ember '+Math.floor(score[1]):'The host left the lobby.';
@@ -529,43 +561,21 @@ function renderRoomState(msg){
  }
  updateUI();draw()
 }
-async function connectRoom(){
- if(!roomSeat)return;let generation=roomGeneration,seat=roomSeat;
- const controller=new AbortController();roomPollAbort=controller;
- const timeout=setTimeout(()=>controller.abort(),8500);
- try{
-  const msg=await roomRequest('state',{code:seat.code,token:seat.token},controller.signal);
-  if(generation!==roomGeneration)return;
-  if(msg?.type!=='state'||!Array.isArray(msg.online)||!msg.battle)throw Error('Invalid room state. Please refresh the page.');
-  roomConnected=true;reconnectAttempts=0;renderRoomState(msg);
-  if(msg.phase==='closed'){roomConnected=false;return}
-  reconnectTimer=setTimeout(connectRoom,msg.phase==='playing'?350:800);
- }catch(error){
-  if(generation!==roomGeneration)return;
-  connectionEnded(error);
- }finally{clearTimeout(timeout);if(roomPollAbort===controller)roomPollAbort=null}
-}
-function connectionEnded(error){
- roomConnected=false;run=false;started=false;$('overlay').hidden=false;$('begin').disabled=true;
+function connectionEnded(error,terminal=false){
+ roomConnected=false;run=false;started=false;lastRoomFrame=0;$('pause').disabled=true;$('overlay').hidden=false;$('begin').disabled=true;
  let reason=error?.message||'Connection interrupted';
- if(roomState?.phase==='closed'||[401,403,404].includes(error?.status)){
-  setRoomStatus(reason);$('headline').textContent='Room unavailable';$('intro').textContent=reason;$('begin').textContent='Leave room to retry';return
+ if(terminal){
+  updateUI();setRoomStatus(reason);$('headline').textContent='Room unavailable';$('intro').textContent=reason;$('begin').textContent='Leave room to retry';return
  }
- $('headline').textContent='Connection interrupted';$('intro').textContent='Reconnecting to your room over HTTPS. The battle pauses while disconnected.';$('begin').textContent='Reconnecting…';
- if(++reconnectAttempts>7){setRoomStatus(reason+' Leave the room or refresh to retry.');$('intro').textContent=reason;return}
- setRoomStatus('Reconnecting · attempt '+reconnectAttempts+' · '+reason);
- reconnectTimer=setTimeout(connectRoom,Math.min(8000,500*2**(reconnectAttempts-1)));
+ $('headline').textContent='Connection interrupted';$('intro').textContent='Reconnecting to your room. The battle pauses while disconnected.';$('begin').textContent='Reconnecting…';
+ setRoomStatus('Reconnecting · '+reason);updateUI();
 }
 async function sendRoomOrder(message,feedback){
- if(!roomSeat||!roomConnected){setRoomStatus('Room disconnected. Waiting to reconnect.');return}
+ if(!roomSeat||!roomTransport||!roomConnected){setRoomStatus('Room disconnected. Waiting to reconnect.');return}
  if(!roomState?.online.every(Boolean)){setRoomStatus('Waiting for both players to connect.');return}
- let generation=roomGeneration,seat=roomSeat;
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8500);
- try{
-  await roomRequest('order',{code:seat.code,token:seat.token,order:message},controller.signal);
-  if(generation===roomGeneration&&feedback)$('order').textContent=feedback;
- }catch(error){if(generation===roomGeneration)setRoomStatus(error.message||'Could not send order.')}
- finally{clearTimeout(timeout)}
+ let generation=roomGeneration;
+ try{await roomTransport.sendOrder(message);if(generation===roomGeneration&&feedback)$('order').textContent=feedback}
+ catch(error){if(generation===roomGeneration)setRoomStatus(error.message||'Could not send order.')}
 }
 async function createOrJoin(create){
  if(roomBusy||roomSeat)return;
@@ -578,10 +588,10 @@ async function createOrJoin(create){
  finally{roomBusy=false;$('roomCreate').disabled=$('roomJoinButton').disabled=false}
 }
 async function leaveRoom(){
- if(!roomSeat||roomBusy)return;roomBusy=true;let seat=roomSeat;roomGeneration++;clearTimeout(reconnectTimer);roomPollAbort?.abort();roomConnected=false;let message='Create a room or join with a code.';
+ if(!roomSeat||roomBusy)return;roomBusy=true;let seat=roomSeat;roomGeneration++;roomTransport?.stop();roomConnected=false;let message='Create a room or join with a code.';
  $('roomLeave').disabled=true;
  try{await roomRequest('leave',{code:seat.code,token:seat.token})}catch(e){message='Room could not be notified. You can still start a solo match.'}
- if(roomSocket)try{roomSocket.close()}catch{}roomSocket=null;roomSeat=null;roomState=null;sessionSave(null);playerSide=0;roomControls(false);$('roomLeave').disabled=false;$('begin').disabled=false;roomBusy=false;
+ roomTransport=null;interpolation.reset();lastRoomFrame=0;roomSeat=null;roomState=null;sessionSave(null);playerSide=0;roomControls(false);$('roomLeave').disabled=false;$('begin').disabled=false;roomBusy=false;
  try{let u=new URL(location.href);u.searchParams.delete('room');history.replaceState(null,'',u)}catch{}
  init();setRoomStatus(message)
 }

@@ -24,6 +24,16 @@ export default {
       // Use stable public endpoints for room operations. The room
       // code stays in the JSON body; old invite clients remain compatible.
       // Both routes pass the same page-access and origin checks above.
+      // Stable WebSocket endpoint; the code and seat token travel in the
+      // subprotocol header, not the URL. Every upgrade uses the same gate.
+      if(url.pathname==='/api/rooms/socket'){
+        if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'WebSocket upgrade required'},426);
+        const protocols=(request.headers.get('Sec-WebSocket-Protocol')||'').split(',').map(x=>x.trim());
+        const codes=protocols.filter(x=>/^room\.[A-HJ-NP-Z2-9]{8}$/.test(x));
+        if(codes.length!==1||!protocols.includes('bluewater')||!protocols.includes('bluewater-v2'))return json({error:'Invalid room protocol'},400);
+        const code=codes[0].slice(5),stub=env.NAVAL_ROOMS.get(env.NAVAL_ROOMS.idFromName(code));
+        return stub.fetch(new Request(url.origin+'/api/rooms/'+code+'/socket',request));
+      }
       const fixedAction=url.pathname.match(/^\/api\/rooms\/(join|state|order|leave)$/)?.[1];
       if(fixedAction){
         if(request.method!=='POST')return json({error:'Method not allowed'},405);
@@ -33,7 +43,7 @@ export default {
         const stub=env.NAVAL_ROOMS.get(env.NAVAL_ROOMS.idFromName(code));
         // Authentication and origin enforcement remain at the Worker boundary;
         // private seat tokens are checked by the room, never placed in URLs.
-        return stub.fetch(new Request(url.origin+'/api/rooms/'+code+'/'+fixedAction,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(fixedAction==='join'?{}:{token:body.token,order:body.order})}));
+        return stub.fetch(new Request(url.origin+'/api/rooms/'+code+'/'+fixedAction,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(fixedAction==='join'?{}:{token:body.token,order:body.order,id:body.id,v:body.v})}));
       }
       const match=url.pathname.match(/^\/api\/rooms\/([A-HJ-NP-Z2-9]{8})\/(join|leave|socket)$/);
       if(!match)return json({error:'Room not found'},404);
