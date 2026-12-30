@@ -75,7 +75,8 @@ pauses are separate and recover automatically when both seats return.
 Solo play retains its immediate pause/resume toggle.
 
 Divided friendly fleets have distinct color-coded hulls and numbered
-squadron badges, including reinforcements. Azure/Ember team colors remain
+squadron badges, including reinforcements. Azure squadrons use cool hues;
+Ember squadrons use warm hues to avoid resembling opposing ships. Azure/Ember team colors remain
 visible on health bars and stern stripes. Squadron assignments are private
 to each commander; undivided fleets and enemy ships retain their usual team
 colors.

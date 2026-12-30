@@ -188,14 +188,20 @@ function updateCombatGuide(){
  $('classNote').textContent=ancient?'Ram damage depends on contact angle and impact speed. Hull points are lost only on physical collisions. All galleys can capture buoys.':'Speed and range are in map units. Damage is hull points per hit. All ship classes can capture relay buoys.';
  $('classGuide').innerHTML=classes.map(c=>'<tr><td>'+c.name+'</td><td>'+c.hp+'</td><td>'+c.speed+'</td><td>'+(ancient?'Contact':c.range)+'</td><td>'+c.damage+'</td><td>'+c.reload+'s</td><td>'+c.role+'</td></tr>').join('');
 }
-const squadColors=['#75e6df','#f5cd75','#c2a3ff','#83caff','#f0a4c9','#a1da85','#f9a66e','#e6e9ae','#c4ccd8'];
+// Team-specific palettes: cool Azure hues, warm Ember hues. Keep the
+// opposing team's hue family out of friendly squadron hulls and badges.
+const squadPalettes=[
+ ['#70e5dd','#83caff','#a9b5ff','#83e8b2','#5597f5','#30ccb4','#b8f3ff','#59bd91','#8b8df0'],
+ ['#ff937b','#f6d65f','#f29a36','#ff6b67','#f6a1bd','#dcb45e','#ffd4b5','#e76b8c','#ffb8dd']
+];
+const squadColor=(group,side=playerSide)=>squadPalettes[side][group-1];
 let squadCount=1,squadAssignments=Object.create(null),selectedSquad=0,squadEditorSignature='',squadButtonSignature='';
 const alliedShips=()=>ships.filter(s=>s.side===playerSide);
 const groupOf=s=>squadAssignments[s?.name]||1;
 const squadLimit=()=>Math.min(9,fleetSize());
 const dividedFleet=()=>squadCount>1;
 const teamColor=s=>s.side?'#ff937b':'#70e5dd';
-const shipColor=s=>dividedFleet()&&s.side===playerSide?squadColors[groupOf(s)-1]:teamColor(s);
+const shipColor=s=>dividedFleet()&&s.side===playerSide?squadColor(groupOf(s),s.side):teamColor(s);
 const roomBattlePaused=()=>!!roomSeat&&(!roomConnected||!roomState?.online.every(Boolean)||!!roomState?.paused);
 
 const squadEditable=()=>!roomSeat?!started&&!done:roomState?.phase==='lobby'||roomState?.phase==='finished';
@@ -259,7 +265,7 @@ function updateSquadUI(){
  let buttons=$('squadButtons'),signature=[squadCount,...counts,...weights,editing,selected,selectedSquad,alive.length].join('|');
  if(signature!==squadButtonSignature){squadButtonSignature=signature;buttons.innerHTML='';for(let g=0;g<=squadCount;g++){let b=document.createElement('button');b.type='button';b.className='squad-pick'+(selected===-1&&selectedSquad===g?' active':'');b.setAttribute('aria-pressed',String(selected===-1&&selectedSquad===g));b.disabled=g>0&&counts[g-1]===0&&!editing;
   let k=document.createElement('kbd');k.textContent=g;let label=document.createElement('span');let share=g&&originalTotal?100*weights[g-1]/originalTotal:0;label.textContent=(g?'Squadron '+g:'All ships')+' · '+(g?counts[g-1]:alive.length)+(g&&editing?' · '+Number(share.toFixed(1))+'% reserves':'');if(g)b.title=Number(share.toFixed(1))+'% of future reinforcements';
-  if(g){let dot=document.createElement('i');dot.style.setProperty('--squad-color',squadColors[g-1]);b.append(dot)}b.append(k,label);b.onclick=()=>chooseSquad(g);buttons.append(b)}}
+  if(g){let dot=document.createElement('i');dot.style.setProperty('--squad-color',squadColor(g));b.append(dot)}b.append(k,label);b.onclick=()=>chooseSquad(g);buttons.append(b)}}
  if(!editing||!connected)return;
  let initial=startingAllies(),sig=[squadCount,squadLimit(),...initial.map(s=>s.name+':'+groupOf(s)+':'+s.type.name)].join('|');
  if(sig!==squadEditorSignature){squadEditorSignature=sig;let count=$('squadCount');count.innerHTML='';for(let g=1;g<=squadLimit();g++){let o=document.createElement('option');o.value=g;o.textContent=g===1?'Normal (undivided)':g+' squadrons';count.append(o)}count.value=String(squadCount);
@@ -433,7 +439,7 @@ ships.forEach((ship,i)=>{if(ship.hp<=0)return;
 const s=roomSeat?{...ship,...interpolation.sample(ship,displayTime)}:ship;
 let col=shipColor(s),team=teamColor(s),c=s.type,L=c.length,B=c.width;
 if(s.side===playerSide&&(selected===i||selected<0&&(selectedSquad?groupOf(s)===selectedSquad:!grand()))){
- ctx.strokeStyle=selectedSquad?squadColors[selectedSquad-1]:col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x,s.y,L+5,0,Math.PI*2);ctx.stroke();
+ ctx.strokeStyle=selectedSquad?squadColor(selectedSquad):col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x,s.y,L+5,0,Math.PI*2);ctx.stroke();
  if(selected===i&&c.weapon!=='ram'){ctx.globalAlpha=.24;ctx.lineWidth=1;ctx.setLineDash([7,7]);ctx.beginPath();ctx.arc(s.x,s.y,c.range,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}
  ctx.setLineDash([4,5]);ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(s.x,s.y);s.way.forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);
  if(s.target&&s.target.hp>0){ctx.strokeStyle='#ffd88a';ctx.beginPath();let targetPos=roomSeat?interpolation.sample(s.target,displayTime):s.target;ctx.arc(targetPos.x,targetPos.y,s.target.type.length+8,0,Math.PI*2);ctx.stroke()}
@@ -452,7 +458,7 @@ else {ctx.moveTo(L,0);ctx.lineTo(L*.35,-B);ctx.lineTo(-L,-B*.76);ctx.lineTo(-L,B
 // Team-colored stern stripe remains visible regardless of squadron hull color.
 if(dividedFleet()&&s.side===playerSide){ctx.fillStyle='#092536';ctx.fillRect(-L+1,-B-1,5,2*B+2);ctx.fillStyle=team;ctx.fillRect(-L+2,-B,3,2*B)}
 ctx.restore();
-if(dividedFleet()&&s.side===playerSide){let g=groupOf(s);ctx.fillStyle=squadColors[g-1];ctx.beginPath();ctx.arc(s.x+L*.6,s.y+B+7,grand()&&zoom<1.7?7:6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#092536';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText(g,s.x+L*.6,s.y+B+10)}
+if(dividedFleet()&&s.side===playerSide){let g=groupOf(s);ctx.fillStyle=squadColor(g);ctx.beginPath();ctx.arc(s.x+L*.6,s.y+B+7,grand()&&zoom<1.7?7:6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#092536';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText(g,s.x+L*.6,s.y+B+10)}
 ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle=col;if(!grand()||zoom>=1.7||selected===i)ctx.fillText(s.name+' · '+c.abbr,s.x,s.y-B-17);ctx.fillStyle='#08212e';ctx.fillRect(s.x-18,s.y-B-12,36,4);ctx.fillStyle=s.hp/s.maxHP>.4?team:'#ffce69';ctx.fillRect(s.x-18,s.y-B-12,36*s.hp/s.maxHP,4)
 });
 effects.forEach(e=>{ctx.save();let t=1-e.life/.55;if(e.weapon==='ram'){ctx.globalAlpha=Math.max(0,1-t);ctx.strokeStyle='#ffca7a';ctx.lineWidth=2;let x=(e.x+e.tx)/2,y=(e.y+e.ty)/2;ctx.beginPath();ctx.arc(x,y,6+21*t,0,Math.PI*2);ctx.stroke();for(let j=0;j<8;j++){let a=j*Math.PI/4;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*(5+14*t),y+Math.sin(a)*(5+14*t));ctx.lineTo(x+Math.cos(a)*(12+22*t),y+Math.sin(a)*(12+22*t));ctx.stroke()}ctx.restore();return}ctx.globalAlpha=Math.min(1,e.life*4);ctx.strokeStyle=e.weapon==='torpedo'?'#f2eece':e.weapon==='air'?'#e3c77c':e.side?'#ff937b':'#70e5dd';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=e.weapon==='gun'?2:1.5;ctx.setLineDash(e.weapon==='torpedo'?[2,4]:[5,5]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.tx,e.ty);ctx.stroke();ctx.setLineDash([]);if(e.weapon!=='gun'){ctx.beginPath();ctx.arc(e.x+(e.tx-e.x)*t,e.y+(e.ty-e.y)*t,e.weapon==='air'?4:2.5,0,Math.PI*2);ctx.fill()}ctx.beginPath();ctx.arc(e.tx,e.ty,4+t*16,0,Math.PI*2);ctx.stroke();ctx.restore()});

@@ -25,7 +25,7 @@ function client(h,guest){
  const localStorage={getItem:()=>null,setItem:noop};
  const fetcher=(url,opt)=>fetch(h.url+url,{...opt,headers:{...opt.headers,Origin:h.url,Cookie:guest?'guest=1':'signedin=1'}});
  const wrapped=new Function('RoomTransport','ShipInterpolator','document','localStorage','sessionStorage','location','ResizeObserver','requestAnimationFrame','devicePixelRatio','fetch','history','navigator','events',script+`
- return {get roomSeat(){return roomSeat},get roomState(){return roomState},get ships(){return ships},get transport(){return roomTransport},get squad(){return selectedSquad},get mode(){return combatMode},get grand(){return grand()},get group(){return commandGroup()},createOrJoin,leaveRoom,chooseSquad,updateUI,draw,groupOf,shipColor,teamColor,originalSquadWeights,syncSquads,
+ return {get roomSeat(){return roomSeat},get roomState(){return roomState},get ships(){return ships},get transport(){return roomTransport},get squad(){return selectedSquad},get mode(){return combatMode},get grand(){return grand()},get group(){return commandGroup()},createOrJoin,leaveRoom,chooseSquad,updateUI,draw,groupOf,shipColor,teamColor,squadColor,originalSquadWeights,syncSquads,
  setMap(v){$('mapStyle').value=v;$('mapStyle').onchange()},setCombat(v){$('combatMode').value=v;$('combatMode').onchange()},setSquads(v){$('squadCount').value=String(v);$('squadCount').onchange()},key(k){events.keydown({key:k,target:{closest:()=>null},preventDefault(){}})}};
  `);
  const app=wrapped(FastTransport,ShipInterpolator,document,localStorage,sessionStorage,new URL(h.url),class{observe(){}},noop,1,fetcher,{replaceState:noop},{clipboard:{}},events);
@@ -35,11 +35,22 @@ async function until(fn,description,timeout=7000){const end=Date.now()+timeout;w
 test('Actual local HTTP and native WebSocket wire with game UI logic: guest fallback, recovery, orders, leave', {timeout:15000}, async t=>{
  const h=await browserHarness(),host=client(h,false),guest=client(h,true);t.after(async()=>{host.stop();guest.stop();await h.close()});
  host.app.setMap('grand');assert.equal(host.app.ships.length,48);
+ host.app.setSquads(9);assert.equal(new Set(host.app.ships.slice(0,24).map(host.app.shipColor)).size,9);
+ const palette=side=>Array.from({length:9},(_,i)=>host.app.squadColor(i+1,side));
+ const hue=hex=>{const [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;return ((max===r?(g-b)/d:max===g?(b-r)/d+2:(r-g)/d+4)*60+360)%360};
+ assert.equal(new Set([...palette(0),...palette(1)]).size,18);
+ assert.ok(palette(0).every(c=>hue(c)>=140&&hue(c)<=245),'Azure stays cool');
+ assert.ok(palette(1).every(c=>hue(c)<=60||hue(c)>=320),'Ember stays warm');
+ assert.ok(!palette(0).includes(host.app.teamColor({side:1})));
+ assert.ok(!palette(1).includes(host.app.teamColor({side:0})));
+
  host.app.setSquads(4);assert.deepEqual(host.app.originalSquadWeights(),[6,6,6,6]);assert.equal(new Set(host.app.ships.slice(0,24).map(host.app.shipColor)).size,4);assert.ok(host.app.ships.slice(24).every(s=>host.app.shipColor(s)===host.app.teamColor(s)));
  await host.app.createOrJoin(true);await until(()=>host.app.transport.mode==='websocket'&&host.app.roomState,'host socket');
  guest.els.roomCode.value=host.app.roomSeat.code;await guest.app.createOrJoin(false);
  await until(()=>guest.app.transport.mode==='https'&&guest.app.roomState?.online.every(Boolean)&&host.app.roomState?.online.every(Boolean),'mixed lobby');
  assert.equal(guest.app.grand,true);assert.equal(guest.app.ships.length,48);
+ guest.app.setSquads(9);assert.equal(new Set(guest.app.ships.filter(s=>s.side===1).map(guest.app.shipColor)).size,9);
+ assert.ok(guest.app.ships.every(s=>s.side===1?palette(1).includes(guest.app.shipColor(s)):guest.app.shipColor(s)===guest.app.teamColor(s)));
  guest.app.setSquads(5);const assignment=guest.els.squadAssignments.children[0].children[1];assignment.value='5';assignment.onchange();
  host.els.begin.onclick();await until(()=>guest.app.roomState?.phase==='playing'&&host.app.roomState?.phase==='playing','battle starts');
  guest.app.chooseSquad(5);guest.els.auto.onclick();await until(()=>guest.els.order.textContent.includes('Squadron 5 assigned'),'HTTP order acknowledged');
