@@ -9,6 +9,30 @@ export default {
     const denied = await pageAccess(request, env);
     if (denied) return denied;
     const url=new URL(request.url);
+    if(url.pathname==='/api/defeat-comfort'){
+      if(request.method!=='GET')return json({error:'Method not allowed'},405);
+      // Only the verified session is compared, never a client-supplied email.
+      // Configure the recipient as a private Worker secret, not in Git.
+      const target=typeof env.DEFEAT_COMFORT_EMAIL==='string'?env.DEFEAT_COMFORT_EMAIL.trim().toLowerCase():'';
+      const reply=message=>Response.json({message},{headers:{'Cache-Control':'private, no-store','Vary':'Cookie'}});
+      const auth=env.AUTH_SERVICE||env.AUTH;
+      if(!target||!auth||!request.headers.get('Cookie'))return reply(null);
+      try{
+        const response=await auth.fetch(new Request('https://auth.shauryaswebsites.com/api/me',{
+          headers:{Cookie:request.headers.get('Cookie'),Accept:'application/json'},redirect:'manual'
+        }));
+        const user=response.ok?await response.json():null;
+        if(!user?.id||typeof user.email!=='string'||user.email.trim().toLowerCase()!==target)return reply(null);
+        const messages=[
+          'Take a breath. One battle does not define a great captain.',
+          'Even the best captains lose a battle sometimes. You can sail again whenever you feel ready.',
+          'The sea will be here when you are ready. Take your time and enjoy the next adventure.',
+          'A rough sea today, calmer waters tomorrow. Every battle brings a chance to learn.',
+          'It is only a game. Be kind to yourself and take a moment to relax.'
+        ];
+        return reply(messages[crypto.getRandomValues(new Uint32Array(1))[0]%messages.length]);
+      }catch{return reply(null)}
+    }
     if(url.pathname.startsWith('/api/rooms/')){
       if(request.headers.get('Origin')&&request.headers.get('Origin')!==url.origin)return json({error:'Cross-origin room access denied'},403);
       if(!env.NAVAL_ROOMS)return json({error:'Multiplayer temporarily unavailable'},503);

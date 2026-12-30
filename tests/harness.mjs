@@ -37,6 +37,11 @@ export function harness(){
   }
   const env={NAVAL_ROOMS:{idFromName:code=>code,get:getRoom},AUTH_SERVICE:{fetch:async req=>{
     authCalls++;const cookie=req.headers.get('Cookie')||'';
+    if(new URL(req.url).pathname==='/api/me'){
+      if(cookie.includes('signedin=1'))return Response.json({id:'test-user',email:'captain@example.test'});
+      if(cookie.includes('other=1'))return Response.json({id:'other-user',email:'other@example.test'});
+      return Response.json(null);
+    }
     return Response.json({page:'naval-battle',allowed:!cookie.includes('denied=1'),role:cookie.includes('signedin=1')?'standard':cookie.includes('denied=1')?'standard':'guest'});
   }},ASSETS:{fetch:async req=>{
     const p=new URL(req.url).pathname;const filename=p==='/'?'index.html':p.slice(1);

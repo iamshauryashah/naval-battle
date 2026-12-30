@@ -33,7 +33,7 @@ function client(h,guest){
 }
 async function until(fn,description,timeout=7000){const end=Date.now()+timeout;while(Date.now()<end){if(fn())return;await new Promise(r=>setTimeout(r,30))}throw Error('Timed out: '+description)}
 test('Actual local HTTP and native WebSocket wire with game UI logic: guest fallback, recovery, orders, leave', {timeout:15000}, async t=>{
- const h=await browserHarness(),host=client(h,false),guest=client(h,true);t.after(async()=>{host.stop();guest.stop();await h.close()});
+ const h=await browserHarness(),host=client(h,false),guest=client(h,true);h.env.DEFEAT_COMFORT_EMAIL='captain@example.test';t.after(async()=>{host.stop();guest.stop();await h.close()});
  host.app.setMap('grand');assert.equal(host.app.ships.length,48);
  host.app.setSquads(9);assert.equal(new Set(host.app.ships.slice(0,24).map(host.app.shipColor)).size,9);
  const palette=side=>Array.from({length:9},(_,i)=>host.app.squadColor(i+1,side));
@@ -67,6 +67,12 @@ test('Actual local HTTP and native WebSocket wire with game UI logic: guest fall
  assert.equal(guest.app.roomSeat.code,host.app.roomSeat.code);assert.equal(guest.app.roomState.phase,'playing');
  guest.app.key('5');assert.equal(guest.app.squad,5);guest.app.draw();
  room.sockets[1].close(1001,'Simulated link loss');await until(()=>guest.app.transport.mode==='https'&&guest.app.roomState?.phase==='playing','fallback after live socket loss');
+ room.battle.forfeit(0);room.lastTick=Date.now()-100;room.advance();
+ await until(()=>host.app.roomState?.phase==='finished'&&guest.app.roomState?.phase==='finished','match finishes');
+ await until(()=>!host.els.defeatComfort.hidden&&host.els.defeatComfort.textContent,'eligible losing player gets encouragement');
+ assert.equal(guest.els.defeatComfort.hidden,true);assert.equal(guest.els.headline.textContent,'Victory at sea!');
+ host.els.begin.onclick();await until(()=>host.app.roomState?.phase==='playing'&&guest.app.roomState?.phase==='playing','rematch clears encouragement');
+ assert.equal(host.els.defeatComfort.hidden,true);
  await guest.app.leaveRoom();await until(()=>host.app.roomState?.phase==='closed','room closure');await host.app.leaveRoom();
  host.app.setMap('themed');host.app.setCombat('ancient');assert.equal(host.app.ships.length,12);assert.equal(host.app.mode,'ancient');host.els.begin.onclick();assert.equal(host.els.overlay.hidden,true);
 });

@@ -110,3 +110,18 @@ test('Manual pause freezes simulation, survives reconnection/storage and require
  restored.battle.forfeit(1);restored.advance();assert.equal(restored.room.phase,'finished');
  await order(h,host,{type:'rematch'},'rematch');assert.equal(restored.room.paused,false);assert.deepEqual(restored.room.resumeVotes,[false,false]);
 });
+
+test('Defeat encouragement uses the verified session and private secret; no effect on guests or other accounts',async t=>{
+ const h=harness();t.after(()=>h.stop());
+ const get=(cookie='',query='')=>h.fetch(new Request('https://seas.example/api/defeat-comfort'+query,{headers:{Cookie:cookie}}));
+ assert.deepEqual(await body(await get('signedin=1')),{message:null});
+ h.env.DEFEAT_COMFORT_EMAIL=' CAPTAIN@example.test ';
+ const eligible=await get('signedin=1');assert.ok((await body(eligible)).message.length>20);
+ assert.match(eligible.headers.get('Cache-Control'),/no-store/);assert.equal(eligible.headers.get('Vary'),'Cookie');
+ assert.deepEqual(await body(await get('other=1')),{message:null});
+ assert.deepEqual(await body(await get('guest=1','?email=captain@example.test')),{message:null});
+ assert.equal((await get('denied=1')).status,403);
+ const original=h.env.AUTH_SERVICE.fetch;
+ h.env.AUTH_SERVICE.fetch=req=>new URL(req.url).pathname==='/api/me'?Promise.reject(Error('Unavailable')):original(req);
+ assert.deepEqual(await body(await get('signedin=1')),{message:null});
+});

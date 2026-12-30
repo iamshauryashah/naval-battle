@@ -80,3 +80,14 @@ Ember squadrons use warm hues to avoid resembling opposing ships. Azure/Ember te
 visible on health bars and stern stripes. Squadron assignments are private
 to each commander; undivided fleets and enemy ships retain their usual team
 colors.
+
+
+### Optional private defeat encouragement
+
+Set the Cloudflare Worker secret `DEFEAT_COMFORT_EMAIL` to the email address
+of the account that should receive a gentle message after losing. Do not
+put this email into Git or the public asset bundle. The Worker checks the
+current signed-in session using central User Management's `/api/me` and
+returns only an optional message. Guests, other accounts, victories and
+draws receive no special treatment. If the secret or identity service is
+unavailable, gameplay works normally without the extra message.
