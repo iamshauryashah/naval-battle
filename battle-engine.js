@@ -1,3 +1,4 @@
+import {createMineField,startingClass,reserveClass,minesweeper} from './mine-rules.js';
 // Authoritative room simulation. Uses the same rules and map generators as solo play.
 export function createBattle(style='themed',saved=null,previousMap=null,mode='modern'){
 let W=1000,H=570;const buoys=[],waterZones=[];
@@ -42,6 +43,9 @@ const grand=()=>W===2500;
 const goal=()=>grand()?2400:300;
 const fleetSize=()=>grand()?24:6;
 const waveSize=()=>grand()?3:1;
+let mineField;
+const mineGeometry=()=>({width:W,height:H,safe});
+function mineEvent(e){if(e.kind==='supply'){log('Mine supplies replenished for both fleets.');return}effects.push({x:e.mine.x,y:e.mine.y,tx:e.mine.x,ty:e.mine.y,side:e.mine.side,weapon:'mine',life:.55});log(e.ship.name+(e.kind==='hit'?' · sunk by a mine':' · enemy mine cleared'));}
 const pointValue=b=>b.value||1;
 const siteRadius=b=>b.captureRadius||48;
 const siteName=(b,i)=>b.name||'Relay '+(i+1);
@@ -271,7 +275,7 @@ function checkReinforcements(){
   while(reinforcements[side]<MAX_WAVES&&elapsed>=WAVE_SECONDS*(reinforcements[side]+1)){
    let n=reinforcements[side]++;
    for(let j=0;j<waveSize();j++){
-    let c=classes[reserveClasses[(n+j*3)%reserveClasses.length]],idx=n*waveSize()+j;
+    let c=reserveClass(classes,reserveClasses,n,j,combatMode==='modern'),idx=n*waveSize()+j;
     let name=reserveNames[side][n]+(grand()?'-'+(j+1):''),ship=makeShip(side,grand()?idx%24:n,c,name);
     ships.push(ship);log((side?'Ember':'Azure')+' reinforcement arrived · '+ship.name+' ('+c.name+')');
     
@@ -282,7 +286,7 @@ function checkReinforcements(){
 
 function step(dt){
  if(done)return;
- elapsed+=dt;ships.forEach(s=>move(s,dt));combat(dt);
+ elapsed+=dt;ships.forEach(s=>move(s,dt));combat(dt);mineField.step(elapsed,ships,mineEvent);
  controlSites(dt);checkReinforcements();
  let alive=[0,1].map(side=>ships.filter(s=>s.side===side&&s.hp>0).length);
  if(alive.some(n=>!n)||score.some(s=>s>=goal())){
@@ -292,6 +296,7 @@ function step(dt){
 }
 function command(side,msg){
  if(done||!(side===0||side===1)||!msg||typeof msg!=='object')return false;
+ if(msg.type==='mine')return mineField.place(side,msg.x,msg.y,mineGeometry());
  let group;
  if(msg.members!==undefined){
   if(!Array.isArray(msg.members)||!msg.members.length||msg.members.length>60||new Set(msg.members).size!==msg.members.length||msg.members.some(i=>!Number.isInteger(i)||i<0||i>=ships.length||ships[i].side!==side))return false;
@@ -310,13 +315,14 @@ function command(side,msg){
  }return false
 }
 function forfeit(side){if(!done){done=true;winner=1-side;reason='Opponent left the room';log((side===0?'Azure':'Ember')+' left the room')}}
-function snapshot(){return {combatMode,width:W,height:H,waterZones,map:currentMap,islands,buoys,owners,ships:ships.map(({target,...s})=>({...s,targetIndex:target?ships.indexOf(target):-1})),score,elapsed,reinforcements,effects,done,winner,reason,logs}}
+function snapshot(side){return {mineField:mineField.snapshot(side),combatMode,width:W,height:H,waterZones,map:currentMap,islands,buoys,owners,ships:ships.map(({target,...s})=>({...s,targetIndex:target?ships.indexOf(target):-1})),score,elapsed,reinforcements,effects,done,winner,reason,logs}}
 if(saved){
  W=saved.width||1000;H=saved.height||570;waterZones.push(...(saved.waterZones||[]));islands.push(...saved.islands);buoys.push(...saved.buoys);currentMap=saved.map;owners=saved.owners;score=saved.score;elapsed=saved.elapsed;reinforcements=saved.reinforcements;effects=saved.effects;done=saved.done;winner=saved.winner;reason=saved.reason;logs=saved.logs;ships=saved.ships.map(({targetIndex,...s})=>({...s,target:null}));saved.ships.forEach((s,i)=>{ships[i].target=ships[s.targetIndex]||null});buildNav();
 }else{
  generateMap();owners=buoys.map(()=>-1);
- for(let side=0;side<2;side++)for(let i=0;i<fleetSize();i++){let c=classes[i%classes.length],name=(side?rivalNames:names)[i%classes.length]+(grand()?'-'+(Math.floor(i/classes.length)+1):'');ships.push(makeShip(side,i,c,name))}
+ for(let side=0;side<2;side++)for(let i=0;i<fleetSize();i++){let c=startingClass(classes,i,grand(),combatMode==='modern'),name=(side?rivalNames:names)[i%classes.length]+(grand()?'-'+(Math.floor(i/classes.length)+1):'');ships.push(makeShip(side,i,c,name))}
  log('Both fleets ready.');
 }
-return {step,command,snapshot,forfeit,get done(){return done}};
+mineField=createMineField({grand:grand(),modern:combatMode==='modern',saved:saved?.mineField,elapsed});
+return {step,command,snapshot,forfeit,launchMines:()=>mineField.launch(),get done(){return done}};
 }

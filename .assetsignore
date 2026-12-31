@@ -2,6 +2,7 @@
 *
 !/index.html
 !/room-transport.js
+!/mine-rules.js
 !/favicon.svg
 
 # Never upload Worker code or deployment configuration as public assets.

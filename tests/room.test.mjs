@@ -20,8 +20,8 @@ test('Guest access, signed-in host, fixed WebSocket endpoints, compact roster an
  const b=await h.fetch(upgrade(guest.code,guest.token));assert.equal(b.status,101);
  assert.deepEqual(room.online(),[true,true]);
  let msg=a.webSocket.take().filter(m=>m.type==='state').at(-1);
- assert.equal(msg.battle.ships.length,48);assert.equal(msg.battle.shipTypes.length,6);
- assert.equal(decodeRoomState(msg).battle.ships[0].type.name,'Corvette');
+ assert.equal(msg.battle.ships.length,48);assert.equal(msg.battle.shipTypes.length,7);
+ assert.equal(decodeRoomState(msg).battle.ships[0].type.name,'Minesweeper');
  const compact=JSON.stringify(room.state(true)).length,full=JSON.stringify(room.state()).length;
  assert.ok(compact<full*.75,{compact,full});console.log('Grand Strategy initial snapshot bytes:',{compact,full,reduction:Math.round(100*(1-compact/full))+'%'});
  assert.equal((await state(h,{...guest,token:'wrong'})).status,403);
@@ -124,4 +124,25 @@ test('Defeat encouragement uses the verified session and private secret; no effe
  const original=h.env.AUTH_SERVICE.fetch;
  h.env.AUTH_SERVICE.fetch=req=>new URL(req.url).pathname==='/api/me'?Promise.reject(Error('Unavailable')):original(req);
  assert.deepEqual(await body(await get('signedin=1')),{message:null});
+});
+test('Mine planning, authentication, isolated WebSocket and HTTPS mine views, pause and modern rematch',async t=>{
+ const h=harness();t.after(()=>h.stop());const {host,guest,room}=await pair(h,'grand','modern');
+ const a=(await h.fetch(upgrade(host.code,host.token))).webSocket;
+ assert.equal((await order(h,host,{type:'mine',x:100,y:100},'host-mine')).status,200);
+ assert.equal((await order(h,host,{type:'mine',x:2400,y:100},'invalid-half')).status,409);
+ assert.equal((await order(h,guest,{type:'mine',x:2400,y:100},'guest-mine')).status,200);
+ const hs=a.take().filter(m=>m.type==='state').at(-1).battle.mineField;
+ assert.deepEqual(hs.deployed,[{side:0,x:100,y:100}]);assert.deepEqual(hs.stock,[11,0]);
+ const gs=(await body(await state(h,guest))).battle.mineField;
+ assert.deepEqual(gs.deployed,[{side:1,x:2400,y:100}]);assert.deepEqual(gs.stock,[0,11]);
+ const g=(await h.fetch(upgrade(guest.code,guest.token,{legacy:true}))).webSocket;
+ assert.deepEqual(g.take().filter(m=>m.type==='state').at(-1).battle.mineField.deployed,gs.deployed);
+ assert.equal((await order(h,{...guest,token:'invalid'},{type:'mine',x:2400,y:150},'bad')).status,403);
+ await room.persist();assert.equal(room.battle.snapshot().mineField.deployed.length,2);
+ await order(h,host,{type:'start'},'start');assert.deepEqual(room.battle.snapshot().mineField.stock,[0,0]);
+ assert.equal((await order(h,host,{type:'mine',x:100,y:150},'no-stock')).status,409);
+ await order(h,host,{type:'pause'},'pause');assert.equal((await order(h,guest,{type:'mine',x:2400,y:150},'paused')).status,409);
+ await order(h,host,{type:'resume'},'resume-host');await order(h,guest,{type:'resume'},'resume-guest');
+ room.battle.forfeit(1);room.advance();assert.equal(room.room.phase,'finished');
+ await order(h,host,{type:'rematch'},'rematch');assert.equal(room.room.phase,'lobby');assert.deepEqual(room.battle.snapshot().mineField.stock,[12,12]);assert.equal(room.battle.snapshot().mineField.deployed.length,0);
 });

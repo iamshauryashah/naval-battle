@@ -91,3 +91,20 @@ current signed-in session using central User Management's `/api/me` and
 returns only an optional message. Guests, other accounts, victories and
 draws receive no special treatment. If the secret or identity service is
 unavailable, gameplay works normally without the extra message.
+
+
+### Modern mine warfare
+
+Use **Place mines** in the planning screen, click open water in your own map
+half, then choose **Done placing mines** to return to the start screen.
+Normal maps offer three mines per side; Grand Strategy offers twelve.
+Unused initial mines expire at launch. Every 60 seconds of simulation time,
+each side receives one (normal) or four (Grand Strategy) new deployable mines.
+Mine counts and locations are private to each player in multiplayer; mines
+are one-use and instantly sink an enemy ship on contact. Minesweepers clear
+nearby enemy mines automatically and are immune to mine damage. They replace
+one starting scout (three in Grand Strategy) and one regular reinforcement
+every third ship wave, retaining the existing fleet sizes and squad ratios.
+Solo AI deploys its own concealed mines. Ancient combat is unchanged.
+Modern room rematches return to planning so both players can place mines on
+the new map. Pause also freezes mine replenishment.

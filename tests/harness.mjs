@@ -45,7 +45,7 @@ export function harness(){
     return Response.json({page:'naval-battle',allowed:!cookie.includes('denied=1'),role:cookie.includes('signedin=1')?'standard':cookie.includes('denied=1')?'standard':'guest'});
   }},ASSETS:{fetch:async req=>{
     const p=new URL(req.url).pathname;const filename=p==='/'?'index.html':p.slice(1);
-    if(!['index.html','room-transport.js','favicon.svg'].includes(filename))return new Response('Not found',{status:404});
+    if(!['index.html','room-transport.js','mine-rules.js','favicon.svg'].includes(filename))return new Response('Not found',{status:404});
     const body=await readFile(new URL('../'+filename,import.meta.url));return new Response(body,{headers:{'content-type':filename.endsWith('.js')?'text/javascript':filename.endsWith('.svg')?'image/svg+xml':'text/html; charset=utf-8'}});
   }}};
   return {rooms,stores,getRoom,env,fetch:req=>worker.fetch(req,env),get authCalls(){return authCalls},stop(){for(const {room} of rooms.values()){room.stop();for(const s of room.sockets)s?.close();room.stop()}}};

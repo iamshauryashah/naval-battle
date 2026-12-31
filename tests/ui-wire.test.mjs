@@ -4,11 +4,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {RoomTransport,ShipInterpolator} from '../room-transport.js';
+import {createMineField,startingClass,reserveClass,minesweeper} from '../mine-rules.js';
 import {browserHarness} from './harness.mjs';
 class FastTransport extends RoomTransport{
  constructor(options){super({...options,config:{connectTimeout:500,heartbeat:100,socketTimeout:600,retrySocket:700,pollPlaying:90,pollLobby:100,httpTimeout:2000,ackTimeout:1500}})}
 }
-const script=(await readFile(new URL('../index.html',import.meta.url),'utf8')).split('<script type="module">')[1].split('</script>')[0].replace(/^import .*;$/m,'');
+const script=(await readFile(new URL('../index.html',import.meta.url),'utf8')).split('<script type="module">')[1].split('</script>')[0].replace(/^import .*;$/gm,'');
 const noop=()=>{};
 function client(h,guest){
  const els={},events={},store={};
@@ -24,11 +25,11 @@ function client(h,guest){
  const sessionStorage={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]};
  const localStorage={getItem:()=>null,setItem:noop};
  const fetcher=(url,opt)=>fetch(h.url+url,{...opt,headers:{...opt.headers,Origin:h.url,Cookie:guest?'guest=1':'signedin=1'}});
- const wrapped=new Function('RoomTransport','ShipInterpolator','document','localStorage','sessionStorage','location','ResizeObserver','requestAnimationFrame','devicePixelRatio','fetch','history','navigator','events',script+`
- return {get roomSeat(){return roomSeat},get roomState(){return roomState},get ships(){return ships},get transport(){return roomTransport},get squad(){return selectedSquad},get mode(){return combatMode},get grand(){return grand()},get group(){return commandGroup()},createOrJoin,leaveRoom,chooseSquad,updateUI,draw,groupOf,shipColor,teamColor,squadColor,originalSquadWeights,syncSquads,
+ const wrapped=new Function('RoomTransport','ShipInterpolator','createMineField','startingClass','reserveClass','minesweeper','document','localStorage','sessionStorage','location','ResizeObserver','requestAnimationFrame','devicePixelRatio','fetch','history','navigator','events',script+`
+ return {get roomSeat(){return roomSeat},get roomState(){return roomState},get ships(){return ships},get transport(){return roomTransport},get squad(){return selectedSquad},get mode(){return combatMode},get grand(){return grand()},get group(){return commandGroup()},createOrJoin,leaveRoom,chooseSquad,updateUI,draw,mapClick,groupOf,shipColor,teamColor,squadColor,originalSquadWeights,syncSquads,
  setMap(v){$('mapStyle').value=v;$('mapStyle').onchange()},setCombat(v){$('combatMode').value=v;$('combatMode').onchange()},setSquads(v){$('squadCount').value=String(v);$('squadCount').onchange()},key(k){events.keydown({key:k,target:{closest:()=>null},preventDefault(){}})}};
  `);
- const app=wrapped(FastTransport,ShipInterpolator,document,localStorage,sessionStorage,new URL(h.url),class{observe(){}},noop,1,fetcher,{replaceState:noop},{clipboard:{}},events);
+ const app=wrapped(FastTransport,ShipInterpolator,createMineField,startingClass,reserveClass,minesweeper,document,localStorage,sessionStorage,new URL(h.url),class{observe(){}},noop,1,fetcher,{replaceState:noop},{clipboard:{}},events);
  return {app,els,stop(){app.transport?.stop()}};
 }
 async function until(fn,description,timeout=7000){const end=Date.now()+timeout;while(Date.now()<end){if(fn())return;await new Promise(r=>setTimeout(r,30))}throw Error('Timed out: '+description)}
@@ -49,6 +50,14 @@ test('Actual local HTTP and native WebSocket wire with game UI logic: guest fall
  guest.els.roomCode.value=host.app.roomSeat.code;await guest.app.createOrJoin(false);
  await until(()=>guest.app.transport.mode==='https'&&guest.app.roomState?.online.every(Boolean)&&host.app.roomState?.online.every(Boolean),'mixed lobby');
  assert.equal(guest.app.grand,true);assert.equal(guest.app.ships.length,48);
+ host.els.minePlace.onclick();assert.equal(host.els.overlay.hidden,true);
+ host.app.mapClick({clientX:100/2500*1200,clientY:100/host.app.roomState.battle.height*684});
+ await until(()=>host.app.roomState.battle.mineField.deployed.length===1,'host mine on map');
+ host.els.minePlace.onclick();assert.equal(host.els.overlay.hidden,false);
+ guest.els.minePlace.onclick();guest.app.mapClick({clientX:2400/2500*1200,clientY:100/guest.app.roomState.battle.height*684});
+ await until(()=>guest.app.roomState.battle.mineField.deployed.length===1,'guest mine via HTTPS');
+ assert.equal(guest.app.roomState.battle.mineField.deployed[0].side,1);
+ guest.els.minePlace.onclick();
  guest.app.setSquads(9);assert.equal(new Set(guest.app.ships.filter(s=>s.side===1).map(guest.app.shipColor)).size,9);
  assert.ok(guest.app.ships.every(s=>s.side===1?palette(1).includes(guest.app.shipColor(s)):guest.app.shipColor(s)===guest.app.teamColor(s)));
  guest.app.setSquads(5);const assignment=guest.els.squadAssignments.children[0].children[1];assignment.value='5';assignment.onchange();
@@ -71,7 +80,7 @@ test('Actual local HTTP and native WebSocket wire with game UI logic: guest fall
  await until(()=>host.app.roomState?.phase==='finished'&&guest.app.roomState?.phase==='finished','match finishes');
  await until(()=>!host.els.defeatComfort.hidden&&host.els.defeatComfort.textContent,'eligible losing player gets encouragement');
  assert.equal(guest.els.defeatComfort.hidden,true);assert.equal(guest.els.headline.textContent,'Victory at sea!');
- host.els.begin.onclick();await until(()=>host.app.roomState?.phase==='playing'&&guest.app.roomState?.phase==='playing','rematch clears encouragement');
+ host.els.begin.onclick();await until(()=>host.app.roomState?.phase==='lobby'&&guest.app.roomState?.phase==='lobby','rematch returns to planning');host.els.begin.onclick();await until(()=>host.app.roomState?.phase==='playing'&&guest.app.roomState?.phase==='playing','rematch starts');
  assert.equal(host.els.defeatComfort.hidden,true);
  await guest.app.leaveRoom();await until(()=>host.app.roomState?.phase==='closed','room closure');await host.app.leaveRoom();
  host.app.setMap('themed');host.app.setCombat('ancient');assert.equal(host.app.ships.length,12);assert.equal(host.app.mode,'ancient');host.els.begin.onclick();assert.equal(host.els.overlay.hidden,true);

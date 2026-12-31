@@ -19,8 +19,8 @@ export class NavalRoom {
  online(){let now=Date.now();return [0,1].map(i=>this.socketOnline(i,now)||(this.pollSeen[i]>0&&now-this.pollSeen[i]<PRESENCE_MS))}
  ready(){return this.online().every(Boolean)}
  send(socket,data){if(socket?.readyState===1){try{socket.send(JSON.stringify(data))}catch{try{socket.close(1011,'Connection lost')}catch{}}}}
- state(compact=false){
-  let battle=this.battle?.snapshot()||null;
+ state(compact=false,side=null){
+  let battle=this.battle?.snapshot(side)||null;
   if(compact&&battle){
    const types=[],byType=new Map(),round=n=>Math.round(n*100)/100;
    const ships=battle.ships.map(s=>{
@@ -33,9 +33,9 @@ export class NavalRoom {
   return {type:'state',epoch:this.streamEpoch,sequence:++this.stateSequence,code:this.room.code,style:this.room.style,combatMode:this.room.combatMode||'modern',phase:this.room.phase,paused:!!this.room.paused,resumeVotes:this.room.resumeVotes||[false,false],online:this.online(),seats:this.room.tokens.map(Boolean),battle}
  }
  broadcast(){
-  if(!this.room)return;this.lastOnline=this.online();let full,compact;
+  if(!this.room)return;this.lastOnline=this.online();
   for(let i=0;i<2;i++)if(this.socketOnline(i)){
-   const message=this.socketV2[i]?(compact??=this.state(true)):(full??=this.state());
+   const message=this.state(this.socketV2[i],i);
    this.send(this.sockets[i],message);
   }
  }
@@ -89,7 +89,11 @@ export class NavalRoom {
    let phase=msg.type==='start'?'lobby':'finished';
    if(side!==0||this.room.phase!==phase||!this.ready())return 'Both players must be connected and the host must start.';
    if(phase==='finished')this.battle=createBattle(this.room.style,null,this.battle.snapshot().map.name,this.room.combatMode);
-   this.room.phase='playing';this.room.paused=false;this.room.resumeVotes=[false,false];this.lastTick=now;this.lastSave=now;this.ctx.waitUntil(this.persist());this.startTimer();this.broadcast();return null;
+   this.room.phase=phase==='finished'&&this.room.combatMode!=='ancient'?'lobby':'playing';if(this.room.phase==='playing')this.battle.launchMines();this.room.paused=false;this.room.resumeVotes=[false,false];this.lastTick=now;this.lastSave=now;this.ctx.waitUntil(this.persist());this.startTimer();this.broadcast();return null;
+  }
+  if(msg.type==='mine'&&this.room.phase==='lobby'){
+   if(!this.battle.command(side,msg))return 'Cannot place mine there or no mines remaining.';
+   this.ctx.waitUntil(this.persist());this.broadcast();return null;
   }
   if(this.room.phase!=='playing'||!this.ready())return 'Battle paused. Wait for both players to connect.';
   if(msg.type==='pause'){
@@ -103,7 +107,8 @@ export class NavalRoom {
    this.ctx.waitUntil(this.persist());this.broadcast();return null;
   }
   if(this.room.paused)return 'Battle paused. Both players must resume before issuing orders.';
-  if(!this.battle.command(side,msg))return 'Invalid order or unavailable ship.';
+  if(!this.battle.command(side,msg))return msg.type==='mine'?'Cannot place mine there or no mines remaining.':'Invalid order or unavailable ship.';
+  if(msg.type==='mine'){this.ctx.waitUntil(this.persist());this.broadcast()}
   return null;
  }
  receipt(side,id,msg){
@@ -134,9 +139,9 @@ export class NavalRoom {
   if((action==='state'||action==='order')&&request.method==='POST'){
    let body=await request.json().catch(()=>null),side=this.room.tokens.findIndex(t=>t&&t===body?.token);
    if(side<0)return json({error:'Invalid seat'},403);
-   if(this.room.phase==='closed')return action==='state'?json(this.state(body.v===2)):json({error:'Room closed'},409);
+   if(this.room.phase==='closed')return action==='state'?json(this.state(body.v===2,side)):json({error:'Room closed'},409);
    this.touch(side);
-   if(action==='state')return json(this.state(body.v===2));
+   if(action==='state')return json(this.state(body.v===2,side));
    if(body.id!==undefined){const result=this.receipt(side,body.id,body.order);return json(result,result.ok?200:409)}
    let error=this.handleOrder(side,body.order);
    return error?json({error},409):json({ok:true});
